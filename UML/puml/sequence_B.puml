@@ -1,0 +1,34 @@
+@startuml sequence_B
+title Scenario B: Failure, No Qualified Adjuster Idle
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor                  #1F3864
+  LifeLineBorderColor         #1F3864
+  LifeLineBackgroundColor     #E8F4FC
+  ParticipantBorderColor      #1F3864
+  ParticipantBackgroundColor  #E8F4FC
+}
+
+participant ":Simulator"       as S
+participant ":EventCalendar"   as C
+participant "m:Machine"        as M
+participant ":ServiceManager"  as SM
+
+S  -> C  : pop()
+activate S
+C  --> S : FailureEvent(t, m)
+
+S  -> M  : transitionTo(failed-waiting, t)
+S  -> SM : onFailure(m)
+activate SM
+note right of SM
+  no qualified idle adjuster
+  ⇒ enqueue m at rear of
+  machine-waiting queue
+end note
+SM --> S : null
+deactivate SM
+
+S  -> S  : continue event loop
+deactivate S
+@enduml

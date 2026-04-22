@@ -1,0 +1,33 @@
+@startuml sequence_A
+title Scenario A: Failure with Qualified Idle Adjuster Available
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor                  #1F3864
+  LifeLineBorderColor         #1F3864
+  LifeLineBackgroundColor     #E8F4FC
+  ParticipantBorderColor      #1F3864
+  ParticipantBackgroundColor  #E8F4FC
+}
+
+participant "Simulator"       as S
+participant "EventCalendar"   as C
+participant "m : Machine"     as M
+participant "ServiceManager"  as SM
+participant "a : Adjuster"    as A
+participant "ExpSampler"      as ES
+
+S  -> C  : pop()
+C  --> S : FailureEvent(t, m)
+
+S  -> M  : transitionTo(failed-waiting, t)
+S  -> SM : onFailure(m)
+SM -> A  : dequeue qualified idle
+A  --> SM : a
+SM -> A  : transitionTo(busy, t)
+SM --> S : Assignment(m, a)
+
+S  -> M  : transitionTo(under-repair, t)
+S  -> ES : next(MTTR)
+ES --> S : delta
+S  -> C  : schedule(RepairCompletion(t + delta, m, a))
+@enduml

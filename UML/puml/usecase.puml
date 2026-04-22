@@ -1,0 +1,46 @@
+@startuml usecase
+' Use Case Diagram --- Factory Machine Simulation Software
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #E8F4FC
+  BorderColor #1F3864
+}
+skinparam actor {
+  BackgroundColor #FFE6CC
+  BorderColor #1F3864
+}
+left to right direction
+
+actor "Factory\nManager" as FM
+
+rectangle "Factory Machine Simulation Software" {
+  usecase "Configure\nSimulation"      as UC1
+  usecase "Run Single\nSimulation"     as UC2
+  usecase "Run Parameter\nSweep"       as UC3
+  usecase "Pause / Resume"             as UC4
+  usecase "Stop Simulation"            as UC5
+  usecase "View Utilisation\nReport"   as UC6
+  usecase "Export Report\nto CSV"      as UC7
+  usecase "Validate\nConfiguration"    as UC8
+  usecase "Warn on\nStranded Category" as UC9
+  usecase "Show Progress\nIndicator"   as UC10
+  usecase "Compute\nUtilisation"       as UC11
+}
+
+FM --> UC1
+FM --> UC2
+FM --> UC3
+FM --> UC4
+FM --> UC5
+FM --> UC6
+FM --> UC7
+
+UC1 ..> UC8  : <<include>>
+UC2 ..> UC10 : <<include>>
+UC3 ..> UC10 : <<include>>
+UC6 ..> UC11 : <<include>>
+
+UC9 ..> UC8  : <<extend>>
+UC7 ..> UC6  : <<extend>>
+@enduml

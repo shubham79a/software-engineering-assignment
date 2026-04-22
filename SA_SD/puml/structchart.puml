@@ -1,0 +1,74 @@
+@startuml structchart
+' Structure Chart (transform-analysis derived)
+' Module boxes connected top-down. Data / flag couples are documented in
+' the accompanying table in the LaTeX report --- they are omitted from
+' the diagram for clarity.
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam linetype polyline
+skinparam rectangle {
+  BackgroundColor #DBE5F4
+  BorderColor     #1F3864
+  FontColor       #1F3864
+}
+skinparam arrow {
+  Color #1F3864
+}
+
+' Root
+rectangle "SimulationController" as root
+
+' Level 1
+rectangle "GetUserInput"   as input
+rectangle "RunSimulation"  as run
+rectangle "PresentResults" as present
+
+' Level 2 --- GetUserInput
+rectangle "ReadConfigForm" as read
+rectangle "ValidateConfig" as val
+
+' Level 2 --- RunSimulation
+rectangle "InitializeState" as init
+rectangle "EventLoop"       as loop
+rectangle "UpdateMetrics"   as metrics
+
+' Level 3 --- EventLoop
+rectangle "PopNextEvent"  as pop
+rectangle "DispatchEvent" as disp
+rectangle "SampleExp"     as sample
+
+' Level 4 --- DispatchEvent
+rectangle "HandleFailure" as hf
+rectangle "HandleRepair"  as hr
+
+' Shared utility
+rectangle "ServiceManager" as sm #FFFAE1
+
+' Level 2 --- PresentResults
+rectangle "FormatReport" as fmt
+rectangle "ExportCSV"    as exp
+
+root --> input
+root --> run
+root --> present
+
+input --> read
+input --> val
+
+run --> init
+run --> loop
+run --> metrics
+
+loop --> pop
+loop --> disp
+loop --> sample
+
+disp --> hf
+disp --> hr
+
+hf --> sm
+hr --> sm
+
+present --> fmt
+present --> exp
+@enduml

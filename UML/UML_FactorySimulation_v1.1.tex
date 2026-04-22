@@ -1,0 +1,814 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{parskip}
+\usepackage{amsmath}
+\setlength{\headheight}{14pt}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{lastpage}
+\usepackage{tikz}
+\usepackage{float}
+% Minimal TikZ libraries --- removed backgrounds, decorations, shapes.symbols
+\usetikzlibrary{shapes.geometric, shapes.multipart, arrows.meta, positioning, calc, fit}
+
+% ── Colors ────────────────────────────────────────────────────────────────────
+\definecolor{darkblue}{RGB}{31,56,100}
+\definecolor{medblue}{RGB}{46,80,144}
+\definecolor{lightblue}{RGB}{238,242,248}
+\definecolor{tableheadbg}{RGB}{31,56,100}
+\definecolor{rowaltbg}{RGB}{238,242,248}
+\definecolor{hred}{RGB}{192,0,0}
+\definecolor{mred}{RGB}{127,127,0}
+\definecolor{lgreen}{RGB}{0,128,0}
+\definecolor{gray}{RGB}{136,136,136}
+\definecolor{ucfill}{RGB}{232,244,252}
+\definecolor{classfill}{RGB}{255,250,225}
+\definecolor{statefill}{RGB}{226,239,218}
+\definecolor{actorfill}{RGB}{255,230,204}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=medblue,
+    urlcolor=medblue,
+    pdftitle={UML Models - Factory Machine Simulation Software v1.1},
+    pdfauthor={Project Team}
+}
+
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}
+  {\thesection}{1em}{}
+  [\vspace{2pt}\color{medblue}\titlerule[1pt]\vspace{4pt}]
+\titleformat{\subsection}
+  {\large\bfseries\color{medblue}}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{medblue}}
+  {\thesubsubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{medblue} UML Models}
+\fancyhead[R]{\small\color{gray} Factory Machine Simulation Software}
+\fancyfoot[L]{\small\color{gray} Version 1.1 \textbar\ Confidential}
+\fancyfoot[R]{\small\color{gray} Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\renewcommand{\thead}[1]{%
+  \cellcolor{tableheadbg}\color{white}\textbf{#1}%
+}
+
+% ── TikZ Styles (simplified) ─────────────────────────────────────────────────
+\tikzset{
+  usecase/.style = {
+    ellipse, draw=darkblue, thick, fill=ucfill,
+    minimum width=3cm, minimum height=1.1cm, align=center,
+    font=\small
+  },
+  uclink/.style = {thick, draw=darkblue},
+  include/.style = {-{Latex[length=2mm]}, thick, dashed, draw=darkblue},
+  extend/.style  = {-{Latex[length=2mm]}, thick, dashed, draw=hred},
+  class/.style = {
+    rectangle split, rectangle split parts=3,
+    draw=darkblue, thick, fill=classfill,
+    rectangle split part align=left,
+    font=\scriptsize, align=left,
+    text width=4.2cm
+  },
+  classhead/.style = {font=\small\bfseries},
+  assoc/.style = {thick, draw=darkblue},
+  assocL/.style = {font=\scriptsize, inner sep=1pt},
+  compose/.style = {-{Diamond[length=3mm, fill=darkblue]}, thick, draw=darkblue},
+  aggregate/.style = {-{Diamond[length=3mm, open]}, thick, draw=darkblue},
+  inherit/.style = {-{Latex[length=3mm, open]}, thick, draw=darkblue},
+  state/.style = {
+    rectangle, rounded corners=6pt,
+    draw=darkblue, thick, fill=statefill,
+    minimum width=2.6cm, minimum height=0.9cm, align=center,
+    font=\small
+  },
+  initstate/.style = {circle, fill=darkblue, inner sep=3pt},
+  finalstate/.style = {circle, draw=darkblue, thick, fill=white, inner sep=4pt},
+  trans/.style = {-{Latex[length=2mm]}, thick, draw=darkblue},
+  translabel/.style = {font=\footnotesize, align=center, inner sep=1pt, fill=white},
+  lifelinehead/.style = {
+    rectangle, draw=darkblue, thick, fill=ucfill,
+    minimum width=2.4cm, minimum height=0.7cm, align=center,
+    font=\small
+  },
+  lifeline/.style = {thick, dashed, draw=darkblue},
+  activation/.style = {draw=darkblue, thick, fill=actorfill!60},
+  msg/.style = {-{Latex[length=2mm]}, thick, draw=darkblue},
+  msgreply/.style = {-{Latex[length=2mm]}, thick, dashed, draw=darkblue},
+  msglabel/.style = {font=\scriptsize, align=center, inner sep=1pt, midway, above}
+}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{3cm}
+  {\Huge\bfseries\color{darkblue} UML MODELS}\\[1em]
+  {\LARGE\color{medblue} Factory Machine Simulation Software}\\[3cm]
+
+  \begin{tabular}{|L{4cm}|L{8cm}|}
+    \hline
+    \rowcolor{tableheadbg}
+    \color{white}\textbf{Document Type} & \color{white} UML Analysis \& Design Models \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject}           & Software Engineering \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject Code}      & CS3004 \\
+    \hline
+    \textbf{Version}           & 1.1 \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Date}              & \today \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Based on}          & SRS v1.2, SA/SD v1.0 \\
+    \hline
+    \textbf{Group Members}     &
+      \begin{tabular}[t]{@{}L{4cm} L{3.5cm}@{}}
+        Kanhaiya Mandal        & : 2023UG1037 \\[3pt]
+        Shubham Kumar          & : 2023UG1001 \\[3pt]
+        Shivam Kumar           & : 2023UG1062 \\[3pt]
+        Aditya Gautam          & : 2023UG1019 \\
+      \end{tabular} \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Institution}       & Indian Institute of Information Technology Ranchi, Jharkhand \\
+    \hline
+  \end{tabular}
+\end{center}
+\vfill
+\begin{center}
+  \color{gray}\small\textit{Copying of assignments is considered a serious offense.}
+\end{center}
+\newpage
+
+\thispagestyle{fancy}
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+
+This document presents the UML analysis and design models for the Factory Machine
+Simulation Software, derived from the SRS (v1.2) and the SA/SD document (v1.0). It
+contains:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item A \textbf{use case diagram} capturing the user-observable behaviour.
+  \item A \textbf{class diagram} showing the domain and controller classes, their
+        attributes, operations, and relationships.
+  \item \textbf{Sequence diagrams} for the three load-bearing runtime scenarios.
+  \item \textbf{State-chart diagrams} for the Machine, Adjuster, and
+        SimulationController state machines.
+\end{itemize}
+
+Notation follows UML~2.5. Diagrams are drawn in TikZ; no external image
+dependencies are required.
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Use Case Diagram}
+
+\subsection{Actor}
+
+The only actor is the \textbf{Factory Manager} (primary), covering the Factory Manager,
+Operations Analyst, and System Administrator user classes from SRS~\S2.3.
+
+\subsection{Diagram}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.9cm and 2.0cm]
+  % System boundary --- plain rectangle (no fit + at combo)
+  \draw[thick, draw=darkblue, rounded corners=4pt]
+    (-0.5,-7) rectangle (8.5,4.6);
+  \node[anchor=north, darkblue, font=\bfseries]
+    at (4, 4.4) {Factory Machine Simulation Software};
+
+  % Actor --- drawn directly, no nested tikzpicture
+  \begin{scope}[shift={(-3.2,-1.5)}]
+    \draw[thick] (0,0) circle (4pt);
+    \draw[thick] (0,-0.12) -- (0,-0.7);
+    \draw[thick] (-0.3,-0.9) -- (0,-0.7) -- (0.3,-0.9);
+    \draw[thick] (-0.35,-0.35) -- (0,-0.15) -- (0.35,-0.35);
+    \node[below=0.3cm, font=\small, align=center] at (0,-0.9) {Factory\\Manager};
+  \end{scope}
+  \coordinate (actor) at (-3.2,-1.8);
+
+  % Primary use cases (inside boundary)
+  \node[usecase] (uc1) at (2.5, 3)    {Configure\\Simulation};
+  \node[usecase] (uc2) at (2.5, 1.5)  {Run Single\\Simulation};
+  \node[usecase] (uc3) at (2.5, 0)    {Run Parameter\\Sweep};
+  \node[usecase] (uc4) at (2.5,-1.5)  {Pause / Resume};
+  \node[usecase] (uc5) at (2.5,-3)    {Stop Simulation};
+  \node[usecase] (uc6) at (2.5,-4.5)  {View Utilisation\\Report};
+  \node[usecase] (uc7) at (2.5,-6)    {Export Report\\to CSV};
+
+  % Secondary / included / extended use cases
+  \node[usecase] (uc8)  at (6.5, 2.2)  {Validate\\Configuration};
+  \node[usecase] (uc9)  at (6.5, 0.7)  {Warn on\\Stranded Category};
+  \node[usecase] (uc10) at (6.5,-1.5)  {Show Progress\\Indicator};
+  \node[usecase] (uc11) at (6.5,-4.5)  {Compute\\Utilisation};
+
+  % Actor → primary use cases
+  \foreach \t in {uc1, uc2, uc3, uc4, uc5, uc6, uc7} {
+    \draw[uclink] (actor) -- (\t.west);
+  }
+
+  % <<include>>
+  \draw[include] (uc1) -- node[translabel, sloped] {\textit{\textless{}include\textgreater{}}} (uc8);
+  \draw[include] (uc2) -- node[translabel, sloped] {\textit{\textless{}include\textgreater{}}} (uc10);
+  \draw[include] (uc3) -- node[translabel, sloped] {\textit{\textless{}include\textgreater{}}} (uc10);
+  \draw[include] (uc6) -- node[translabel, sloped] {\textit{\textless{}include\textgreater{}}} (uc11);
+
+  % <<extend>>
+  \draw[extend] (uc9) -- node[translabel, sloped] {\textit{\textless{}extend\textgreater{}}} (uc8);
+  \draw[extend] (uc7) -- node[translabel, sloped] {\textit{\textless{}extend\textgreater{}}} (uc6);
+\end{tikzpicture}
+\caption{Use Case Diagram. Dashed black arrows denote \textit{\textless{}include\textgreater{}};
+dashed red arrows denote \textit{\textless{}extend\textgreater{}}.}
+\label{fig:usecase}
+\end{figure}
+
+\subsection{Use Case Summaries}
+
+\begin{longtable}{|L{3.5cm}|L{9cm}|L{2.2cm}|}
+  \hline
+  \thead{Use Case} & \thead{Summary} & \thead{SRS Ref} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  Configure Simulation
+    & Enter categories, adjusters, qualifications, duration, seed, and (optionally)
+      sweep spec. Includes \emph{Validate Configuration}.
+    & FR-1.*, FR-2.*, FR-3.* \\
+  \hline
+  Validate Configuration
+    & Range, uniqueness, and qualification-closure checks. Extended by
+      \emph{Warn on Stranded Category}.
+    & FR-6.7, FR-10.9 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Run Single Simulation
+    & Execute one DES run for the configured duration, with Pause / Resume / Stop
+      available throughout. Includes \emph{Show Progress Indicator}.
+    & FR-4.*--FR-7.*, FR-9.3 \\
+  \hline
+  Run Parameter Sweep
+    & Execute a batch of runs across the Cartesian product of the swept parameters,
+      reproducible from a single base seed.
+    & FR-3.3, FR-3.4, FR-9.4 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Pause / Resume
+    & Suspend and resume the running simulation; the simulated clock freezes while
+      paused.
+    & FR-10.4 \\
+  \hline
+  Stop Simulation
+    & Terminate the current run early; partial results up to the current simulated clock.
+    & FR-10.5 \\
+  \hline
+  \rowcolor{rowaltbg}
+  View Utilisation Report
+    & Display per-category machine utilisation, per-adjuster utilisation, and averages.
+    & FR-8.*, FR-9.1 \\
+  \hline
+  Export Report to CSV
+    & Extension of View Utilisation Report --- writes the UTF-8 CSV per Appendix~B of the SRS.
+    & FR-9.2 \\
+  \hline
+\end{longtable}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Class Diagram}
+
+\subsection{Overview}
+
+The class model is organised into three logical layers:
+\textbf{UI / Controller} (\texttt{SimulationController}),
+\textbf{Simulation core} (\texttt{Simulator}, \texttt{EventCalendar},
+\texttt{Event} hierarchy, \texttt{ExponentialSampler}, \texttt{ServiceManager}),
+and \textbf{Domain} (\texttt{Configuration}, \texttt{MachineCategory},
+\texttt{Machine}, \texttt{Adjuster}, \texttt{MetricsCollector}, \texttt{Reporter}).
+
+\subsection{Diagram}
+
+The diagram is wrapped in \verb|\resizebox| so it fits the page width regardless of the
+underlying TikZ node sizes.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.6cm and 0.8cm]
+
+  \node[class] (ctrl) {
+    {\classhead SimulationController} \nodepart{second}
+    - state : ControllerState\\
+    - config : Configuration\\
+    - simulator : Simulator\\
+    - reporter : Reporter \nodepart{third}
+    + configure(cfg)\\
+    + start() / pause() / resume()\\
+    + stop() / reset()\\
+    + exportCsv(path)
+  };
+
+  \node[class, right=1.2cm of ctrl] (sim) {
+    {\classhead Simulator} \nodepart{second}
+    - clock : double\\
+    - tSim : double\\
+    - calendar : EventCalendar\\
+    - sampler : ExponentialSampler\\
+    - svc : ServiceManager\\
+    - metrics : MetricsCollector \nodepart{third}
+    + init()\\
+    + runLoop()\\
+    + onFailure(m)\\
+    + onRepair(m, a)
+  };
+
+  \node[class, right=1.2cm of sim] (cal) {
+    {\classhead EventCalendar} \nodepart{second}
+    - heap : PriorityQueue\\
+    - insertionSeq : long \nodepart{third}
+    + schedule(e)\\
+    + pop() : Event\\
+    + isEmpty() : boolean
+  };
+
+  \node[class, below=1.8cm of sim] (evt) {
+    {\classhead \textit{\textless\textless abstract\textgreater\textgreater}~Event} \nodepart{second}
+    \# t : double\\
+    \# seq : long \nodepart{third}
+    + compareTo(o) : int
+  };
+
+  \node[class, below left=0.5cm and 0.3cm of evt] (evtF) {
+    {\classhead FailureEvent} \nodepart{second}
+    - machineId : int \nodepart{third}
+    \phantom{.}
+  };
+
+  \node[class, below right=0.5cm and 0.3cm of evt] (evtR) {
+    {\classhead RepairCompletionEvent} \nodepart{second}
+    - machineId : int\\
+    - adjusterId : int \nodepart{third}
+    \phantom{.}
+  };
+
+  \node[class, left=1.2cm of ctrl] (svc) {
+    {\classhead ServiceManager} \nodepart{second}
+    - waiting : Deque\\
+    - idleAdj : Deque\\
+    - qualMap : Map \nodepart{third}
+    + onFailure(m) : Adjuster?\\
+    + onRelease(a) : Machine?
+  };
+
+  \node[class, below=1.8cm of svc] (samp) {
+    {\classhead ExponentialSampler} \nodepart{second}
+    - rng : SplittableRandom\\
+    - seed : long \nodepart{third}
+    + next(mean) : double\\
+    + fork(salt) : Sampler
+  };
+
+  \node[class, below=3.5cm of ctrl] (cfg) {
+    {\classhead Configuration} \nodepart{second}
+    - categories : List\\
+    - adjusters : List\\
+    - tSim : double\\
+    - seed : long\\
+    - sweep : SweepSpec? \nodepart{third}
+    + validate() : List\\
+    + strandedCategories() : Set
+  };
+
+  \node[class, below=3.5cm of sim] (cat) {
+    {\classhead MachineCategory} \nodepart{second}
+    - name : String\\
+    - mttf : double\\
+    - mttr : double \nodepart{third}
+    + failRate() : double\\
+    + repairRate() : double
+  };
+
+  \node[class, below=3.5cm of cal] (mach) {
+    {\classhead Machine} \nodepart{second}
+    - id : int\\
+    - category : MachineCategory\\
+    - state : MachineState\\
+    - lastTs : double \nodepart{third}
+    + transitionTo(s, t)
+  };
+
+  \node[class, below=1.6cm of mach] (adj) {
+    {\classhead Adjuster} \nodepart{second}
+    - id : int\\
+    - quals : Set\\
+    - state : AdjusterState\\
+    - lastTs : double \nodepart{third}
+    + canRepair(m) : boolean\\
+    + transitionTo(s, t)
+  };
+
+  \node[class, below=1.6cm of cat] (metrics) {
+    {\classhead MetricsCollector} \nodepart{second}
+    - opTime : Map\\
+    - busyTime : Map\\
+    - failCount : Map \nodepart{third}
+    + recordMachine(m, newS, t)\\
+    + recordAdjuster(a, newS, t)\\
+    + aggregate() : AggMetrics
+  };
+
+  \node[class, below=1.6cm of cfg] (rep) {
+    {\classhead Reporter} \nodepart{second}
+    - metrics : AggMetrics\\
+    - cfg : Configuration \nodepart{third}
+    + buildTableModel()\\
+    + writeCsv(path)
+  };
+
+  % Associations (kept minimal; no calc)
+  \draw[compose] (ctrl) -- node[assocL, above] {1} (sim);
+  \draw[compose] (ctrl) -- node[assocL, above] {1} (svc);
+  \draw[compose] (ctrl) -- node[assocL, left]  {1} (rep);
+
+  \draw[compose] (sim) -- node[assocL, above] {1} (cal);
+  \draw[compose] (sim) -- node[assocL, left]  {1} (samp);
+  \draw[compose] (sim) -- node[assocL, left]  {1} (metrics);
+
+  \draw[aggregate] (cal) -- node[assocL, above] {0..*} (evt);
+  \draw[inherit] (evtF) -- (evt);
+  \draw[inherit] (evtR) -- (evt);
+
+  \draw[compose] (cfg) -- node[assocL, above] {1..*} (cat);
+
+  \draw[assoc] (mach) -- node[assocL, above] {* : 1} (cat);
+  \draw[assoc] (adj) -- node[assocL, above] {* : 1..*} (cat);
+
+  \draw[compose] (sim) -- node[assocL, left] {1..*} (mach);
+  \draw[compose] (svc) -- node[assocL, left] {1..*} (adj);
+\end{tikzpicture}}
+\caption{Class Diagram. Filled diamonds: composition; open diamonds: aggregation;
+open triangles: inheritance; plain lines: association.}
+\label{fig:class}
+\end{figure}
+
+\subsection{Key Relationships}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{SimulationController} composes \texttt{Simulator},
+        \texttt{ServiceManager}, and \texttt{Reporter}.
+  \item \texttt{Simulator} composes active \texttt{Machine} instances and
+        \texttt{MetricsCollector}; \texttt{ServiceManager} composes \texttt{Adjuster}
+        instances.
+  \item \texttt{EventCalendar} aggregates \texttt{Event} objects ($0..*$).
+        \texttt{FailureEvent} and \texttt{RepairCompletionEvent} inherit from the
+        abstract \texttt{Event}.
+  \item Every \texttt{Machine} references one \texttt{MachineCategory}; every
+        \texttt{Adjuster} references one or more via \texttt{quals}.
+\end{itemize}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Sequence Diagrams}
+
+Each sequence diagram uses a pre-computed \emph{row-coordinate grid} to avoid repeated
+\texttt{calc} evaluations for every message. Rows are named \texttt{r1}, \texttt{r2},
+\ldots\ and messages are drawn using the TikZ intersection syntax
+\texttt{(lifeline |- r\textit{n})}, which is much cheaper than \texttt{\$(lifeline.south)+(0,-n*dy)\$}.
+
+\subsection{Scenario A --- Machine Failure, Qualified Idle Adjuster Available}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[yscale=0.7]
+  % Lifeline heads
+  \node[lifelinehead] (sim)   at ( 0,0) {:Simulator};
+  \node[lifelinehead] (cal)   at ( 3,0) {:EventCalendar};
+  \node[lifelinehead] (m)     at ( 6,0) {m:Machine};
+  \node[lifelinehead] (svc)   at ( 9,0) {:ServiceManager};
+  \node[lifelinehead] (a)     at (12,0) {a:Adjuster};
+  \node[lifelinehead] (samp)  at (15,0) {:ExpSampler};
+
+  % Lifelines
+  \foreach \n in {sim, cal, m, svc, a, samp} {
+    \draw[lifeline] (\n.south) -- (\n.south |- 0,-12);
+  }
+
+  % Pre-computed row y-coordinates (cheap)
+  \foreach \i in {1,...,11} {
+    \coordinate (r\i) at (0,-\i);
+  }
+
+  % Activations using row coords
+  \draw[activation] ([xshift=-3pt]sim.south) rectangle ([xshift=3pt]sim.south |- r11);
+  \draw[activation] ([xshift=-3pt]m.south   |- r1)  rectangle ([xshift=3pt]m.south   |- r2);
+  \draw[activation] ([xshift=-3pt]svc.south |- r2)  rectangle ([xshift=3pt]svc.south |- r5);
+  \draw[activation] ([xshift=-3pt]a.south   |- r3)  rectangle ([xshift=3pt]a.south   |- r5);
+  \draw[activation] ([xshift=-3pt]m.south   |- r5)  rectangle ([xshift=3pt]m.south   |- r6);
+  \draw[activation] ([xshift=-3pt]samp.south|- r6)  rectangle ([xshift=3pt]samp.south|- r7);
+  \draw[activation] ([xshift=-3pt]cal.south |- r8)  rectangle ([xshift=3pt]cal.south |- r9);
+
+  % Messages (using intersection syntax --- no calc)
+  \draw[msg]      (sim.south |- r1) -- node[msglabel] {pop()} (cal.south |- r1);
+  \draw[msgreply] (cal.south |- r2) -- node[msglabel] {FailureEvent(t, m)} (sim.south |- r2);
+
+  \draw[msg] (sim.south |- r2) -- node[msglabel] {transitionTo(failed-waiting, t)} (m.south |- r2);
+  \draw[msg] (sim.south |- r3) -- node[msglabel] {onFailure(m)} (svc.south |- r3);
+  \draw[msg] (svc.south |- r4) -- node[msglabel] {dequeue qualified idle} (a.south |- r4);
+  \draw[msgreply] (a.south |- r4) -- node[msglabel] {a} (svc.south |- r4);
+  \draw[msg] (svc.south |- r5) -- node[msglabel] {transitionTo(busy, t)} (a.south |- r5);
+  \draw[msgreply] (svc.south |- r5) -- node[msglabel] {Assignment(m,a)} (sim.south |- r5);
+
+  \draw[msg] (sim.south |- r6) -- node[msglabel] {transitionTo(under-repair, t)} (m.south |- r6);
+
+  \draw[msg] (sim.south |- r7) -- node[msglabel] {next(MTTR)} (samp.south |- r7);
+  \draw[msgreply] (samp.south |- r8) -- node[msglabel] {$\Delta$} (sim.south |- r8);
+
+  \draw[msg] (sim.south |- r9) -- node[msglabel] {schedule(RepairCompletionEvent(t+$\Delta$, m, a))} (cal.south |- r9);
+\end{tikzpicture}
+\caption{Scenario A. Machine failure with an idle qualified adjuster available ---
+immediate assignment, no queuing.}
+\label{fig:seqA}
+\end{figure}
+
+\subsection{Scenario B --- Machine Failure, No Qualified Adjuster}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[yscale=0.7]
+  \node[lifelinehead] (sim)  at ( 0,0) {:Simulator};
+  \node[lifelinehead] (cal)  at ( 3.5,0) {:EventCalendar};
+  \node[lifelinehead] (m)    at ( 7,0) {m:Machine};
+  \node[lifelinehead] (svc)  at (10.5,0) {:ServiceManager};
+
+  \foreach \n in {sim, cal, m, svc} {
+    \draw[lifeline] (\n.south) -- (\n.south |- 0,-7);
+  }
+
+  \foreach \i in {1,...,6} {
+    \coordinate (r\i) at (0,-\i);
+  }
+
+  \draw[activation] ([xshift=-3pt]sim.south) rectangle ([xshift=3pt]sim.south |- r6);
+  \draw[activation] ([xshift=-3pt]m.south   |- r1) rectangle ([xshift=3pt]m.south   |- r2);
+  \draw[activation] ([xshift=-3pt]svc.south |- r2) rectangle ([xshift=3pt]svc.south |- r4);
+
+  \draw[msg]      (sim.south |- r1) -- node[msglabel] {pop()} (cal.south |- r1);
+  \draw[msgreply] (cal.south |- r1) -- node[msglabel] {FailureEvent(t, m)} (sim.south |- r1);
+
+  \draw[msg] (sim.south |- r2) -- node[msglabel] {transitionTo(failed-waiting, t)} (m.south |- r2);
+  \draw[msg] (sim.south |- r3) -- node[msglabel] {onFailure(m)} (svc.south |- r3);
+
+  \node[draw=darkblue, thick, dashed, rounded corners, inner sep=3pt,
+        align=center, font=\scriptsize]
+    at (svc |- r4) {no qualified idle adjuster\\ $\Rightarrow$ enqueue m at rear};
+
+  \draw[msgreply] (svc.south |- r5) -- node[msglabel] {null} (sim.south |- r5);
+\end{tikzpicture}
+\caption{Scenario B. Machine failure when no qualified adjuster is idle --- machine is
+placed at the rear of the waiting queue.}
+\label{fig:seqB}
+\end{figure}
+
+\subsection{Scenario C --- Repair Completion, Waiting Machine Available}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[yscale=0.7]
+  \node[lifelinehead] (sim)   at ( 0,0) {:Simulator};
+  \node[lifelinehead] (cal)   at ( 2.8,0) {:EventCalendar};
+  \node[lifelinehead] (m1)    at ( 5.6,0) {m\textsubscript{done}:Machine};
+  \node[lifelinehead] (a)     at ( 8.4,0) {a:Adjuster};
+  \node[lifelinehead] (svc)   at (11.0,0) {:ServiceManager};
+  \node[lifelinehead] (m2)    at (13.8,0) {m\textsubscript{next}:Machine};
+  \node[lifelinehead] (samp)  at (16.4,0) {:ExpSampler};
+
+  \foreach \n in {sim, cal, m1, a, svc, m2, samp} {
+    \draw[lifeline] (\n.south) -- (\n.south |- 0,-13);
+  }
+
+  \foreach \i in {1,...,12} {
+    \coordinate (r\i) at (0,-\i);
+  }
+
+  \draw[activation] ([xshift=-3pt]sim.south) rectangle ([xshift=3pt]sim.south |- r12);
+
+  \draw[msg]      (sim.south |- r1) -- node[msglabel] {pop()} (cal.south |- r1);
+  \draw[msgreply] (cal.south |- r1) -- node[msglabel] {RepairCompletion(t, m\textsubscript{done}, a)} (sim.south |- r1);
+
+  \draw[msg] (sim.south |- r2) -- node[msglabel] {transitionTo(operational, t)} (m1.south |- r2);
+
+  \draw[msg]      (sim.south |- r3) -- node[msglabel] {next(MTTF)} (samp.south |- r3);
+  \draw[msgreply] (samp.south |- r4) -- node[msglabel] {$\Delta_1$} (sim.south |- r4);
+
+  \draw[msg] (sim.south |- r5) -- node[msglabel] {schedule(FailureEvent(t+$\Delta_1$, m\textsubscript{done}))} (cal.south |- r5);
+
+  \draw[msg] (sim.south |- r6) -- node[msglabel] {onRelease(a)} (svc.south |- r6);
+  \draw[msg] (svc.south |- r7) -- node[msglabel] {scan qualified waiting} (m2.south |- r7);
+  \draw[msgreply] (m2.south |- r7) -- node[msglabel] {m\textsubscript{next}} (svc.south |- r7);
+  \draw[msg] (svc.south |- r8) -- node[msglabel] {transitionTo(busy, t)} (a.south |- r8);
+  \draw[msgreply] (svc.south |- r8) -- node[msglabel] {Assignment(m\textsubscript{next}, a)} (sim.south |- r8);
+
+  \draw[msg] (sim.south |- r9) -- node[msglabel] {transitionTo(under-repair, t)} (m2.south |- r9);
+
+  \draw[msg]      (sim.south |- r10) -- node[msglabel] {next(MTTR)} (samp.south |- r10);
+  \draw[msgreply] (samp.south |- r11) -- node[msglabel] {$\Delta_2$} (sim.south |- r11);
+
+  \draw[msg] (sim.south |- r12) -- node[msglabel] {schedule(RepairCompletion(t+$\Delta_2$, m\textsubscript{next}, a))} (cal.south |- r12);
+\end{tikzpicture}
+\caption{Scenario C. Repair completion chains directly into the next waiting machine
+(FR-6.4).}
+\label{fig:seqC}
+\end{figure}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{State-Chart Diagrams}
+
+\subsection{Machine State-Chart}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2.5cm and 3.5cm]
+  \node[initstate] (init) {};
+  \node[state, right=1.8cm of init] (op)  {operational};
+  \node[state, below=2.5cm of op]   (fw)  {failed-waiting};
+  \node[state, right=3.5cm of fw]   (ur)  {under-repair};
+
+  \draw[trans] (init) -- node[translabel, above] {/ scheduleFailure()} (op);
+  \draw[trans] (op) to[bend left=20] node[translabel, sloped] {FailureEvent / notifyServiceMgr()} (fw);
+  \draw[trans] (fw) -- node[translabel, below] {Assignment(a) / sampleRepair()} (ur);
+  \draw[trans] (ur) to[bend left=30] node[translabel, sloped] {RepairComplete / scheduleFailure()} (op);
+\end{tikzpicture}
+\caption{Machine state-chart.}
+\label{fig:stateMachine}
+\end{figure}
+
+\subsection{Adjuster State-Chart}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=3cm and 4cm]
+  \node[initstate] (init) {};
+  \node[state, right=1.5cm of init] (idle) {idle};
+  \node[state, right=5cm of idle]   (busy) {busy};
+
+  \draw[trans] (init) -- (idle);
+  \draw[trans] (idle) to[bend left=18] node[translabel, above] {Assignment(m) [canRepair(m)] / startClock()} (busy);
+  \draw[trans] (busy) to[bend left=18] node[translabel, below] {RepairComplete / notifyRelease()} (idle);
+\end{tikzpicture}
+\caption{Adjuster state-chart. \texttt{[canRepair(m)]} enforces FR-6.6.}
+\label{fig:stateAdjuster}
+\end{figure}
+
+\subsection{SimulationController State-Chart}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=2cm and 3cm]
+  \node[initstate] (init) {};
+  \node[state, right=1.2cm of init] (idle)   {Idle};
+  \node[state, right=2.5cm of idle] (cfg)    {Configured};
+  \node[state, below=2cm of cfg]    (run)    {Running};
+  \node[state, right=3.5cm of run]  (paused) {Paused};
+  \node[state, below=2cm of run]    (done)   {Done};
+  \node[finalstate, right=2cm of done] (fin) {};
+
+  \draw[trans] (init) -- (idle);
+  \draw[trans] (idle) -- node[translabel, above] {configure(cfg)} (cfg);
+  \draw[trans] (cfg) -- node[translabel, sloped] {start() [valid]} (run);
+  \draw[trans] (run) to[bend left=18] node[translabel, above] {pause()} (paused);
+  \draw[trans] (paused) to[bend left=18] node[translabel, below] {resume()} (run);
+  \draw[trans] (run) -- node[translabel, left] {clock $\geq T_{\text{sim}}$ or stop()} (done);
+  \draw[trans] (done) -- node[translabel, above] {reset()} (fin);
+  \draw[trans, draw=hred] (done) to[bend left=40] node[translabel] {reset()} (idle);
+\end{tikzpicture}
+\caption{SimulationController state-chart.}
+\label{fig:stateCtrl}
+\end{figure}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Traceability --- UML to SRS}
+
+\begin{longtable}{|L{5cm}|L{3.5cm}|L{5cm}|}
+  \hline
+  \thead{UML Artefact} & \thead{Figure} & \thead{Primary SRS Ref} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  Use Case: Configure Simulation     & Fig.~\ref{fig:usecase}       & FR-1.*, FR-2.*, FR-3.* \\
+  \hline
+  Use Case: Run Single Simulation    & Fig.~\ref{fig:usecase}       & FR-4.*--FR-7.*, FR-9.3 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Use Case: Run Parameter Sweep      & Fig.~\ref{fig:usecase}       & FR-3.3, FR-3.4, FR-9.4 \\
+  \hline
+  Use Case: Pause / Resume / Stop    & Fig.~\ref{fig:usecase}       & FR-10.4, FR-10.5 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Use Case: Export CSV               & Fig.~\ref{fig:usecase}       & FR-9.2 \\
+  \hline
+  Class: ServiceManager              & Fig.~\ref{fig:class}         & FR-6.* \\
+  \hline
+  \rowcolor{rowaltbg}
+  Class: EventCalendar               & Fig.~\ref{fig:class}         & FR-4.1--FR-4.3 \\
+  \hline
+  Class: ExponentialSampler          & Fig.~\ref{fig:class}         & FR-1.3, FR-1.4, FR-3.2, FR-3.4 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Class: MetricsCollector, Reporter  & Fig.~\ref{fig:class}         & FR-8.*, FR-9.* \\
+  \hline
+  Sequence A (failure $\to$ assign)  & Fig.~\ref{fig:seqA}          & FR-6.2, FR-7.1 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Sequence B (failure $\to$ queue)   & Fig.~\ref{fig:seqB}          & FR-6.3 \\
+  \hline
+  Sequence C (repair $\to$ chain)    & Fig.~\ref{fig:seqC}          & FR-5.4, FR-6.4, FR-7.2, FR-7.3 \\
+  \hline
+  \rowcolor{rowaltbg}
+  State-chart: Machine               & Fig.~\ref{fig:stateMachine}  & FR-5.2--FR-5.4, FR-7.1--7.3 \\
+  \hline
+  State-chart: Adjuster              & Fig.~\ref{fig:stateAdjuster} & FR-6.6, FR-7.3 \\
+  \hline
+  \rowcolor{rowaltbg}
+  State-chart: SimulationController  & Fig.~\ref{fig:stateCtrl}     & FR-10.3--FR-10.6 \\
+  \hline
+\end{longtable}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Revision History}
+
+\begin{longtable}{|L{2cm}|L{3cm}|L{4cm}|L{4.5cm}|}
+  \hline
+  \thead{Version} & \thead{Date} & \thead{Author} & \thead{Description} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  1.0 & March 2026 & Project Team
+    & Initial UML models. \\
+  \hline
+  1.1 & \today & Project Team
+    & Compile-time fixes: removed nested tikzpicture from the Use Case actor (now
+      inline \texttt{scope} draws); replaced the Use Case system boundary
+      (\texttt{fit=\ldots\ at (\ldots)} combo) with a plain
+      \texttt{\textbackslash draw[rounded corners] rectangle}; rewrote all three
+      sequence diagrams to use a pre-computed row-coordinate grid
+      (\texttt{(lifeline |- r\textit{n})}) instead of per-message
+      \texttt{\$(\ldots)+(\ldots)\$} \texttt{calc} expressions; wrapped the Class
+      Diagram in \texttt{\textbackslash resizebox} for guaranteed page fit; dropped
+      unused TikZ libraries (\texttt{backgrounds}, \texttt{decorations.pathmorphing},
+      \texttt{shapes.symbols}). No semantic changes to any diagram. \\
+  \hline
+\end{longtable}
+
+\vfill
+\begin{center}
+  \color{medblue}\rule{0.6\linewidth}{0.5pt}\\[0.5em]
+  \color{gray}\small\textit{End of Document --- Factory Machine Simulation Software UML v1.1}
+\end{center}
+
+\end{document}

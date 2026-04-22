@@ -1,0 +1,61 @@
+@startuml level2
+' Level-2 DFD --- explosion of 2.0 Run Simulation
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam usecase {
+  BackgroundColor #DBE5F4
+  BorderColor     #1F3864
+  FontColor       #1F3864
+}
+skinparam database {
+  BackgroundColor #E2EFDA
+  BorderColor     #1F3864
+  FontColor       #1F3864
+}
+skinparam arrow {
+  Color #1F3864
+}
+
+database "D1\nConfiguration"  as D1
+database "D2\nEntity States"  as D2
+database "D3\nEvent Calendar" as D3
+
+usecase "**2.1**\nInitialize\nState"         as P21
+usecase "**2.2**\nDispatch\nNext Event"      as P22
+usecase "**2.3**\nHandle\nFailure"           as P23
+usecase "**2.4**\nHandle Repair\nCompletion" as P24
+usecase "**2.5**\nSample\nExp(μ)"            as P25
+
+' External processes (shown as usecase with a dashed border via colour)
+usecase "**3.0**\nService\nManager"  as P3ext #FFFAE1
+usecase "**4.0**\nMetrics\nCollector" as P4ext #FFFAE1
+
+' Initialisation
+D1  --> P21 : ConfigSnapshot
+P21 --> D3  : InitEvents
+P21 --> D2  : InitStates
+
+' Dispatch loop
+D3  --> P22 : NextEvent
+P22 --> P23 : FailureEvt
+P22 --> P24 : RepairEvt
+
+' Failure path
+P23 --> P3ext : FailNotify
+P23 --> D2    : Update
+P23 --> P25   : NeedTime(MTTR)
+
+' Repair path
+P24 --> P3ext : ReleaseNotify
+P24 --> D2    : Update
+P24 --> P25   : NeedTime(MTTF)
+
+' Sampled time back to calendar
+P25 --> D3 : SampledEvent
+
+' Service manager feedback
+P3ext --> P22 : Assignment
+
+' Metrics
+D2 --> P4ext : StateTimestamp
+@enduml

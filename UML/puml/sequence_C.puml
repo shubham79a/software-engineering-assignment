@@ -1,0 +1,42 @@
+@startuml sequence_C
+title Scenario C: Repair Completion Chains into Next Waiting Machine
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor                  #1F3864
+  LifeLineBorderColor         #1F3864
+  LifeLineBackgroundColor     #E8F4FC
+  ParticipantBorderColor      #1F3864
+  ParticipantBackgroundColor  #E8F4FC
+}
+
+participant ":Simulator"       as S
+participant ":EventCalendar"   as C
+participant "m_done:Machine"   as M1
+participant "a:Adjuster"       as A
+participant ":ServiceManager"  as SM
+participant "m_next:Machine"   as M2
+participant ":ExpSampler"      as ES
+
+S  -> C  : pop()
+activate S
+C  --> S : RepairCompletion(t, m_done, a)
+
+S  -> M1 : transitionTo(operational, t)
+S  -> ES : next(MTTF)
+ES --> S : Δ₁
+S  -> C  : schedule(FailureEvent(t+Δ₁, m_done))
+
+S  -> SM : onRelease(a)
+activate SM
+SM -> M2 : scan qualified waiting
+M2 --> SM: m_next
+SM -> A  : transitionTo(busy, t)
+SM --> S : Assignment(m_next, a)
+deactivate SM
+
+S  -> M2 : transitionTo(under-repair, t)
+S  -> ES : next(MTTR)
+ES --> S : Δ₂
+S  -> C  : schedule(RepairCompletion(t+Δ₂, m_next, a))
+deactivate S
+@enduml

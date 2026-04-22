@@ -1,0 +1,22 @@
+@startuml state_controller
+title SimulationController State-Chart
+skinparam shadowing false
+skinparam state {
+  BackgroundColor      #E2EFDA
+  BorderColor          #1F3864
+  ArrowColor           #1F3864
+  FontColor            #1F3864
+  StartColor           #1F3864
+  EndColor             #1F3864
+}
+
+[*]         --> Idle
+Idle        --> Configured : configure(cfg)
+Configured  --> Running    : start() [valid]
+Running     --> Paused     : pause()
+Paused      --> Running    : resume()
+Running     --> Done       : clock ≥ T_sim\nor stop()
+Paused      --> Done       : stop()
+Done        --> Idle       : reset()
+Done        --> [*]
+@enduml

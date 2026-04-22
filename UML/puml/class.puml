@@ -1,0 +1,166 @@
+@startuml class
+' Class Diagram --- Factory Machine Simulation Software
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam class {
+  BackgroundColor #FFFAE1
+  BorderColor #1F3864
+  HeaderBackgroundColor #FFFAE1
+  ArrowColor #1F3864
+}
+hide empty members
+
+class SimulationController {
+  - state : ControllerState
+  - config : Configuration
+  - simulator : Simulator
+  - reporter : Reporter
+  --
+  + configure(cfg)
+  + start()
+  + pause()
+  + resume()
+  + stop()
+  + reset()
+  + exportCsv(path)
+}
+
+class Simulator {
+  - clock : double
+  - tSim : double
+  - calendar : EventCalendar
+  - sampler : ExponentialSampler
+  - svc : ServiceManager
+  - metrics : MetricsCollector
+  --
+  + init()
+  + runLoop()
+  + onFailure(m)
+  + onRepair(m, a)
+}
+
+class EventCalendar {
+  - heap : PriorityQueue<Event>
+  - insertionSeq : long
+  --
+  + schedule(e)
+  + pop() : Event
+  + isEmpty() : boolean
+}
+
+abstract class Event {
+  # t : double
+  # seq : long
+  --
+  + compareTo(o) : int
+}
+
+class FailureEvent {
+  - machineId : int
+}
+
+class RepairCompletionEvent {
+  - machineId : int
+  - adjusterId : int
+}
+
+class ServiceManager {
+  - waiting : Deque<Machine>
+  - idleAdj : Deque<Adjuster>
+  - qualMap : Map<Cat, Set<Adjuster>>
+  --
+  + onFailure(m) : Adjuster
+  + onRelease(a) : Machine
+}
+
+class ExponentialSampler {
+  - rng : SplittableRandom
+  - seed : long
+  --
+  + next(mean) : double
+  + fork(salt) : ExponentialSampler
+}
+
+class Configuration {
+  - categories : List<MachineCategory>
+  - adjusters : List<AdjusterSpec>
+  - tSim : double
+  - seed : long
+  - sweep : SweepSpec
+  --
+  + validate() : List<Err>
+  + strandedCategories() : Set<Cat>
+}
+
+class MachineCategory {
+  - name : String
+  - mttf : double
+  - mttr : double
+  --
+  + failRate() : double
+  + repairRate() : double
+}
+
+class Machine {
+  - id : int
+  - category : MachineCategory
+  - state : MachineState
+  - lastTs : double
+  --
+  + transitionTo(s, t)
+}
+
+class Adjuster {
+  - id : int
+  - quals : Set<MachineCategory>
+  - state : AdjusterState
+  - lastTs : double
+  --
+  + canRepair(m) : boolean
+  + transitionTo(s, t)
+}
+
+class MetricsCollector {
+  - opTime : Map<Int, Double>
+  - busyTime : Map<Int, Double>
+  - failCount : Map<Int, Int>
+  --
+  + recordMachine(m, newS, t)
+  + recordAdjuster(a, newS, t)
+  + aggregate() : AggMetrics
+}
+
+class Reporter {
+  - metrics : AggMetrics
+  - cfg : Configuration
+  --
+  + buildTableModel() : TableModel
+  + writeCsv(path)
+}
+
+' ── Composition (filled diamond, *--) ────────────────────────────────────────
+SimulationController "1" *-- "1" Simulator
+SimulationController "1" *-- "1" ServiceManager
+SimulationController "1" *-- "1" Reporter
+Simulator "1" *-- "1" EventCalendar
+Simulator "1" *-- "1" ExponentialSampler
+Simulator "1" *-- "1" MetricsCollector
+Simulator "1" *-- "1..*" Machine
+ServiceManager "1" *-- "1..*" Adjuster
+Configuration "1" *-- "1..*" MachineCategory
+
+' ── Aggregation (open diamond, o--) ──────────────────────────────────────────
+EventCalendar "1" o-- "0..*" Event
+
+' ── Inheritance ──────────────────────────────────────────────────────────────
+Event <|-- FailureEvent
+Event <|-- RepairCompletionEvent
+
+' ── Association ──────────────────────────────────────────────────────────────
+Machine "*" --> "1" MachineCategory : of
+Adjuster "*" --> "1..*" MachineCategory : qualifies_for
+
+' ── Dependency ───────────────────────────────────────────────────────────────
+SimulationController ..> Configuration : uses
+@enduml

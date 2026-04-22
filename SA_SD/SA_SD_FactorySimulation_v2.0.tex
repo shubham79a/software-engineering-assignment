@@ -1,0 +1,730 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{parskip}
+\usepackage{amsmath}
+\setlength{\headheight}{14pt}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{lastpage}
+\usepackage{float}
+
+\graphicspath{{images/}}
+
+\definecolor{darkblue}{RGB}{31,56,100}
+\definecolor{medblue}{RGB}{46,80,144}
+\definecolor{tableheadbg}{RGB}{31,56,100}
+\definecolor{rowaltbg}{RGB}{238,242,248}
+\definecolor{hred}{RGB}{192,0,0}
+\definecolor{mred}{RGB}{127,127,0}
+\definecolor{gray}{RGB}{136,136,136}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=medblue,
+    urlcolor=medblue,
+    pdftitle={SA/SD - Factory Machine Simulation Software v2.0},
+    pdfauthor={Project Team}
+}
+
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}
+  {\thesection}{1em}{}
+  [\vspace{2pt}\color{medblue}\titlerule[1pt]\vspace{4pt}]
+\titleformat{\subsection}
+  {\large\bfseries\color{medblue}}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{medblue}}
+  {\thesubsubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{medblue} Structured Analysis \& Structured Design}
+\fancyhead[R]{\small\color{gray} Factory Machine Simulation Software}
+\fancyfoot[L]{\small\color{gray} Version 2.0 \textbar\ Confidential}
+\fancyfoot[R]{\small\color{gray} Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\renewcommand{\thead}[1]{%
+  \cellcolor{tableheadbg}\color{white}\textbf{#1}%
+}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{3cm}
+  {\Huge\bfseries\color{darkblue} STRUCTURED ANALYSIS\\[0.3em] \&\\[0.3em] STRUCTURED DESIGN}\\[1em]
+  {\LARGE\color{medblue} Factory Machine Simulation Software}\\[3cm]
+
+  \begin{tabular}{|L{4cm}|L{8cm}|}
+    \hline
+    \rowcolor{tableheadbg}
+    \color{white}\textbf{Document Type} & \color{white} Structured Analysis \& Structured Design (SA/SD) \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject}           & Software Engineering \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject Code}      & CS3004 \\
+    \hline
+    \textbf{Version}           & 2.0 (PlantUML-rendered diagrams) \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Date}              & \today \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Based on SRS}      & SRS\_FactorySimulation\_v1.2 \\
+    \hline
+    \textbf{Group Members}     &
+      \begin{tabular}[t]{@{}L{4cm} L{3.5cm}@{}}
+        Kanhaiya Mandal        & : 2023UG1037 \\[3pt]
+        Shubham Kumar          & : 2023UG1001 \\[3pt]
+        Shivam Kumar           & : 2023UG1062 \\[3pt]
+        Aditya Gautam          & : 2023UG1019 \\
+      \end{tabular} \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Institution}       & Indian Institute of Information Technology Ranchi, Jharkhand \\
+    \hline
+  \end{tabular}
+\end{center}
+\vfill
+\begin{center}
+  \color{gray}\small\textit{Copying of assignments is considered a serious offense.}
+\end{center}
+\newpage
+
+\thispagestyle{fancy}
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+
+\subsection{Purpose}
+
+This document presents the Structured Analysis (SA) and Structured Design (SD) for the
+\textbf{Factory Machine Simulation Software}. It decomposes the system defined in the
+Software Requirements Specification (SRS v1.2) into data-flow diagrams (DFDs), a data
+dictionary, a structure chart, and module specifications suitable for direct
+implementation in Java / Java Swing.
+
+\subsection{Notation}
+
+\textbf{DFD notation}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Process} --- blue ellipse, labelled \texttt{n.m Name}.
+  \item \textbf{External entity} --- orange rectangle.
+  \item \textbf{Data store} --- green cylinder, labelled \texttt{Dn Name}.
+  \item \textbf{Data flow} --- directed arrow with a data-name label.
+\end{itemize}
+(PlantUML renders data stores as cylinders rather than the classical open-rectangle;
+the semantics are identical.)
+
+\noindent\textbf{Structure-chart notation}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Module} --- rectangle labelled with the module name.
+  \item \textbf{Call} --- arrow from caller to callee.
+  \item Data and flag couples are listed in Table~\ref{tbl:couples} rather than on the
+        diagram itself, to keep the layout readable.
+\end{itemize}
+
+\subsection{Diagram toolchain}
+
+Diagrams are authored in \textbf{PlantUML} (source in \texttt{puml/}) and rendered to
+PNG via the PlantUML online editor or a local \texttt{plantuml.jar}. The PNGs live in
+\texttt{images/} and are embedded below via \verb|\includegraphics|. See
+\texttt{SA\_SD/README.md} for rendering instructions.
+
+\subsection{Traceability}
+
+Every process in the DFDs and every module in the structure chart is cross-referenced
+to the SRS requirements it realises. A consolidated traceability matrix appears in
+Section~\ref{sec:trace}.
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Structured Analysis}
+
+\subsection{Context Diagram (Level 0)}
+
+The Level-0 (context) DFD treats the entire system as a single process and shows only
+its interactions with external entities.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth,keepaspectratio]{context.png}
+\caption{Context Diagram (Level 0)}
+\label{fig:level0}
+\end{figure}
+
+\noindent\textbf{External entity.} The only external entity is the \textbf{Factory
+Manager} (covering the Factory Manager, Operations Analyst, and System Administrator
+user classes from SRS~\S2.3). There are no external systems or databases.
+
+\noindent\textbf{Data flows.}
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Configuration} --- machine categories, counts, MTTF, MTTR, adjuster
+        definitions, qualifications, simulation duration, random seed, sweep spec.
+  \item \textbf{ControlCommand} --- \texttt{Start}, \texttt{Pause}, \texttt{Resume},
+        \texttt{Stop}, \texttt{Reset}, \texttt{ExportCSV}, \texttt{ConfirmWarning}.
+  \item \textbf{SimulationReport} --- tabular utilisation report and CSV export.
+  \item \textbf{ProgressUpdate} --- current simulated-clock value (FR-9.3).
+  \item \textbf{ConfigWarning} --- blocking warning for stranded machine categories
+        (FR-6.7 / FR-10.11).
+\end{itemize}
+
+\newpage
+
+\subsection{Level-1 DFD}
+
+Process~0 is decomposed into five cooperating processes and five data stores.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{level1.png}
+\caption{Level-1 DFD --- five cooperating processes and five data stores.}
+\label{fig:level1}
+\end{figure}
+
+\subsubsection{Process summaries}
+
+\begin{longtable}{|L{1.2cm}|L{3.2cm}|L{6.5cm}|L{2.5cm}|}
+  \hline
+  \thead{ID} & \thead{Process} & \thead{Purpose} & \thead{SRS Ref} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  1.0 & Validate \& Store Config
+    & Accept raw user input from the GUI, enforce input validation rules, detect
+      stranded categories, and write the validated configuration to D1.
+    & FR-1.*, FR-2.*, FR-3.*, FR-6.7, FR-10.9, FR-10.11 \\
+  \hline
+  2.0 & Run Simulation
+    & Drive the discrete-event simulation: advance the clock, dispatch events, update
+      machine and adjuster states, schedule new failures, and emit state timestamps for
+      metrics collection. Exploded in \S\ref{sec:level2}.
+    & FR-4.*, FR-5.*, FR-7.* \\
+  \hline
+  \rowcolor{rowaltbg}
+  3.0 & Manage Service Queues
+    & On failure or adjuster-release events, apply the expertise-aware pairing rules and
+      update the machine-waiting and idle-adjuster queues.
+    & FR-6.1 -- FR-6.6 \\
+  \hline
+  4.0 & Collect Metrics
+    & Consume state-timestamp and busy/idle events to accumulate per-machine
+      operational time and per-adjuster busy time.
+    & FR-5.3, FR-8.1 -- FR-8.5 \\
+  \hline
+  \rowcolor{rowaltbg}
+  5.0 & Generate Report
+    & At end-of-run (or on stop/export), aggregate D5 into utilisation percentages,
+      render the on-screen report, and write CSV per Appendix~B of the SRS.
+    & FR-8.1 -- FR-8.6, FR-9.1 -- FR-9.4 \\
+  \hline
+\end{longtable}
+
+\subsubsection{Data store summaries}
+
+\begin{longtable}{|L{1.2cm}|L{3.2cm}|L{9.5cm}|}
+  \hline
+  \thead{ID} & \thead{Data Store} & \thead{Contents} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  D1 & Configuration
+    & Validated configuration: categories, machine counts, MTTF, MTTR, adjuster list,
+      qualifications, sim duration, base seed, sweep spec. \\
+  \hline
+  D2 & Entity States
+    & Per-machine state (\texttt{operational}, \texttt{failed-waiting},
+      \texttt{under-repair}) and per-adjuster state (\texttt{idle}, \texttt{busy})
+      with the timestamp of the last transition. \\
+  \hline
+  \rowcolor{rowaltbg}
+  D3 & Event Calendar
+    & Priority queue of future events $\langle t, \text{type}, \text{entity-id} \rangle$,
+      ordered by $t$ then FIFO-insertion (FR-4.2). \\
+  \hline
+  D4 & Waiting Queues
+    & Two FIFO queues: machine-waiting and idle-adjuster (FR-6.1). \\
+  \hline
+  \rowcolor{rowaltbg}
+  D5 & Metrics Log
+    & Accumulated per-entity busy / operational time and failure / repair counts. \\
+  \hline
+\end{longtable}
+
+\newpage
+
+\subsection{Level-2 DFD --- Explosion of 2.0 Run Simulation}
+\label{sec:level2}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{level2.png}
+\caption{Level-2 DFD: explosion of \textbf{2.0 Run Simulation}. 3.0 Service Manager
+and 4.0 Metrics Collector (shaded) are upstream processes from the Level-1 DFD.}
+\label{fig:level2}
+\end{figure}
+
+\subsubsection{Process summaries (Level 2)}
+
+\begin{longtable}{|L{1.2cm}|L{3.2cm}|L{9.5cm}|}
+  \hline
+  \thead{ID} & \thead{Process} & \thead{Purpose (SRS ref in brackets)} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  2.1 & Initialize State
+    & At $t = 0$ mark every machine operational, every adjuster idle, and schedule the
+      first failure event for every machine. [FR-5.1] \\
+  \hline
+  2.2 & Dispatch Next Event
+    & Pop the earliest event from D3 (breaking ties by FIFO insertion; failures before
+      repair-completions at identical $t$), advance the clock, and route the event to
+      2.3 or 2.4. Also receives \texttt{ControlCommand} from the GUI thread.
+      [FR-4.1--4.3] \\
+  \hline
+  \rowcolor{rowaltbg}
+  2.3 & Handle Failure
+    & Mark the machine \texttt{failed-waiting}, notify the Service Manager (3.0). When
+      3.0 returns an assignment, transition to \texttt{under-repair} and request a
+      repair-completion time via 2.5. [FR-5.2, FR-7.1] \\
+  \hline
+  2.4 & Handle Repair Completion
+    & Mark the machine \texttt{operational}, schedule its next failure via 2.5, and
+      release the adjuster via 3.0. [FR-5.4, FR-7.2--7.3] \\
+  \hline
+  \rowcolor{rowaltbg}
+  2.5 & Sample Exp($\mu$)
+    & Draw an exponentially-distributed duration for either a new failure (mean MTTF)
+      or a new repair (mean MTTR) using the deterministic RNG seeded per FR-3.2 / FR-3.4.
+      Writes the resulting event into D3. [FR-1.3, FR-1.4, FR-3.2] \\
+  \hline
+\end{longtable}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection{Data Dictionary}
+\label{sec:datadict}
+
+The data dictionary uses the standard structured-analysis notation:
+\texttt{=} (is composed of), \texttt{+} (and), \texttt{[\,|\,]} (either-or),
+\texttt{\{\,\}} (iteration), \texttt{(\,)} (optional), \texttt{**} (comment).
+
+\begin{longtable}{|L{3.8cm}|L{10cm}|}
+  \hline
+  \thead{Name} & \thead{Definition} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  \texttt{Configuration}
+    & = \{CategorySpec\} + \{AdjusterSpec\} + SimDuration + (Seed) + (SweepSpec) \\
+  \hline
+  \texttt{CategorySpec}
+    & = CategoryName + MachineCount + MTTF + MTTR \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{AdjusterSpec}
+    & = AdjusterId + \{CategoryName\}\textsubscript{1..n} \\
+  \hline
+  \texttt{SweepSpec}
+    & = \{SweptParam\} \newline
+      \texttt{SweptParam} = ParamName + [ \{Value\} | (Min + Max + Step) ] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{ControlCommand}
+    & = [ \texttt{Start} | \texttt{Pause} | \texttt{Resume} | \texttt{Stop} |
+          \texttt{Reset} | \texttt{ExportCSV} | \texttt{ConfirmWarning} ] \\
+  \hline
+  \texttt{Event}
+    & = Timestamp + EventType + EntityId + (InsertionSeq) \newline
+      \texttt{EventType} = [ \texttt{Failure} | \texttt{RepairDone} ] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{Assignment}
+    & = MachineId + AdjusterId + AssignedAt \\
+  \hline
+  \texttt{MachineState}
+    & = MachineId + CategoryName +
+        [ \texttt{operational} | \texttt{failed-waiting} | \texttt{under-repair} ]
+        + LastTransitionTs \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{AdjusterState}
+    & = AdjusterId + [ \texttt{idle} | \texttt{busy} ] + LastTransitionTs \\
+  \hline
+  \texttt{WaitingMachineEntry}
+    & = MachineId + FailureTs \qquad ** rear-insert, front-scan FIFO ** \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{IdleAdjusterEntry}
+    & = AdjusterId + IdleSinceTs \qquad ** rear-insert FIFO ** \\
+  \hline
+  \texttt{MetricsDelta}
+    & = EntityId + EntityType + DeltaSecondsOperational + DeltaSecondsBusy +
+        (FailureIncrement) + (RepairIncrement) \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{AggMetrics}
+    & = \{PerMachine\} + \{PerAdjuster\} \newline
+      \texttt{PerMachine} = MachineId + CategoryName + TotalOperationalTime +
+        FailureCount \newline
+      \texttt{PerAdjuster} = AdjusterId + TotalBusyTime + RepairsCompleted \\
+  \hline
+  \texttt{SimulationReport}
+    & = RunMetadata + \{CategoryUtilRow\} + \{AdjusterUtilRow\} + AverageUtilRow \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{ProgressUpdate}
+    & = CurrentSimClock + PercentComplete \\
+  \hline
+  \texttt{ConfigWarning}
+    & = \{StrandedCategoryName\} + WarningText \\
+  \hline
+\end{longtable}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Structured Design}
+
+\subsection{Design Strategy}
+
+The Level-1 DFD exhibits a classical \textbf{transform-centred} shape: afferent flow
+(\texttt{Configuration}, \texttt{ControlCommand}) feeds the central transform
+(\texttt{Run Simulation} + \texttt{Manage Service Queues} + \texttt{Collect Metrics}),
+whose output feeds the efferent flow (\texttt{SimulationReport},
+\texttt{ProgressUpdate}). We therefore apply \textbf{transform analysis} to derive the
+structure chart: one root coordinator with three major children (afferent / central /
+efferent) and a handful of utility modules.
+
+\subsection{Structure Chart}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{structchart.png}
+\caption{Structure Chart (transform-analysis derived). \texttt{ServiceManager}
+(shaded) is a shared utility module invoked from both \texttt{HandleFailure} and
+\texttt{HandleRepair}. Data / flag couples are listed in Table~\ref{tbl:couples}.}
+\label{fig:structchart}
+\end{figure}
+
+\subsubsection{Data and flag couples}
+\label{tbl:couples}
+
+The following couples annotate the calls in Figure~\ref{fig:structchart}. ``Down'' =
+caller $\to$ callee, ``Up'' = callee $\to$ caller.
+
+\begin{longtable}{|L{3cm}|L{3cm}|L{3cm}|L{4.5cm}|}
+  \hline
+  \thead{Caller} & \thead{Callee} & \thead{Couple} & \thead{Payload} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  SimulationController & GetUserInput     & data (up)   & Configuration \\
+  \hline
+  SimulationController & RunSimulation    & data (down) & Configuration \\
+  \hline
+  \rowcolor{rowaltbg}
+  SimulationController & PresentResults   & data (down) & AggMetrics \\
+  \hline
+  GetUserInput         & ValidateConfig   & data (down) \newline flag (up)
+                                              & RawConfig \newline ValidFlag, StrandedCategoryList \\
+  \hline
+  \rowcolor{rowaltbg}
+  RunSimulation        & EventLoop        & data (down) \newline flag (up)
+                                              & SimContext \newline StopFlag \\
+  \hline
+  EventLoop            & PopNextEvent     & data (up)   & Event \\
+  \hline
+  \rowcolor{rowaltbg}
+  EventLoop            & DispatchEvent    & data (down) & Event \\
+  \hline
+  DispatchEvent        & HandleFailure    & data (down) & MachineId, CurrentTs \\
+  \hline
+  \rowcolor{rowaltbg}
+  DispatchEvent        & HandleRepair     & data (down) & MachineId, AdjusterId, CurrentTs \\
+  \hline
+  HandleFailure        & ServiceManager   & data (down) \newline data (up)
+                                              & MachineId, CategoryName \newline Assignment or \texttt{null} \\
+  \hline
+  \rowcolor{rowaltbg}
+  HandleRepair         & ServiceManager   & data (down) \newline data (up)
+                                              & AdjusterId, CurrentTs \newline NextMachine or \texttt{null} \\
+  \hline
+  EventLoop            & SampleExp        & data (down) \newline data (up)
+                                              & Mean ($\mu$) \newline DurationSample \\
+  \hline
+  \rowcolor{rowaltbg}
+  PresentResults       & ExportCSV        & data (down) \newline flag (up)
+                                              & AggMetrics, FilePath \newline ExportOk \\
+  \hline
+\end{longtable}
+
+\noindent\textbf{Coupling / cohesion.}
+\begin{itemize}[leftmargin=1.5em]
+  \item All data couples are \emph{simple data} (not tramp data); no global state passes
+        between modules.
+  \item \texttt{StopFlag} is a control couple; it is the only flag in the critical path
+        and justifies its role as a genuine control signal.
+  \item Every leaf module exhibits \textbf{functional cohesion} (one well-defined job).
+  \item The only module with non-leaf responsibilities, \texttt{EventLoop}, is
+        \textbf{sequential cohesive} (each call feeds the next in the pipeline
+        \texttt{Pop $\to$ Dispatch $\to$ Sample}).
+\end{itemize}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection{Module Specifications}
+
+Each module is specified as \textbf{(Inputs | Outputs | Processing)}.
+
+\begin{longtable}{|L{3.2cm}|L{10.5cm}|}
+  \hline
+  \thead{Module} & \thead{Specification (SRS ref)} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  \texttt{SimulationController}
+    & \textbf{In:} \texttt{ControlCommand} stream. \textbf{Out:} lifecycle transitions.
+      \textbf{Proc:} Top-level state machine
+      (\texttt{Idle $\to$ Configured $\to$ Running $\leftrightarrow$ Paused $\to$ Done}).
+      Sequences \texttt{GetUserInput $\to$ RunSimulation $\to$ PresentResults}.
+      [FR-10.3--10.8] \\
+  \hline
+  \texttt{GetUserInput}
+    & \textbf{In:} GUI events. \textbf{Out:} validated \texttt{Configuration}.
+      \textbf{Proc:} Orchestrates \texttt{ReadConfigForm} and \texttt{ValidateConfig};
+      prompts the user with \texttt{ConfigWarning} on stranded categories and blocks
+      until confirmation. [FR-1.*, FR-2.*, FR-3.*, FR-6.7] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{ReadConfigForm}
+    & \textbf{In:} Swing form field values. \textbf{Out:} \texttt{RawConfig}.
+      \textbf{Proc:} Pulls values from form widgets into a typed DTO. \\
+  \hline
+  \texttt{ValidateConfig}
+    & \textbf{In:} \texttt{RawConfig}. \textbf{Out:} \texttt{ValidFlag},
+      \texttt{StrandedCategoryList}, \texttt{ErrorList}.
+      \textbf{Proc:} Range checks, uniqueness checks, qualification closure.
+      [FR-6.7, FR-10.9] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{RunSimulation}
+    & \textbf{In:} \texttt{Configuration}. \textbf{Out:} \texttt{AggMetrics}.
+      \textbf{Proc:} Calls \texttt{InitializeState}, enters \texttt{EventLoop},
+      calls \texttt{UpdateMetrics} at end-of-run. Runs on a background thread
+      (NFR-P2). \\
+  \hline
+  \texttt{InitializeState}
+    & \textbf{In:} \texttt{Configuration}. \textbf{Out:} initialised D2, D3, D4.
+      \textbf{Proc:} Creates machine / adjuster records, schedules the first failure
+      per machine, populates the idle-adjuster queue in config order. [FR-5.1] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{EventLoop}
+    & \textbf{In:} event calendar handle + stop flag.
+      \textbf{Out:} simulation-end signal.
+      \textbf{Proc:}
+      \texttt{while} clock $< T_{\text{sim}}$ \textbf{and not} stop: \newline
+      \quad $e \leftarrow$ \texttt{PopNextEvent()};\ advance clock to $e.t$;\
+      \texttt{DispatchEvent($e$)}. [FR-4.1--4.3] \\
+  \hline
+  \texttt{PopNextEvent}
+    & \textbf{In:} event calendar. \textbf{Out:} \texttt{Event} (earliest, with FIFO
+      tie-break; failures before repair-completions at identical $t$).
+      \textbf{Proc:} Priority-queue \texttt{poll} on \texttt{(t, insertionSeq,
+      failureBeforeRepair)}. [FR-4.2] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{DispatchEvent}
+    & \textbf{In:} \texttt{Event}. \textbf{Out:} state updates + new events.
+      \textbf{Proc:} \texttt{switch} on \texttt{EventType}; delegate to
+      \texttt{HandleFailure} or \texttt{HandleRepair}. \\
+  \hline
+  \texttt{HandleFailure}
+    & \textbf{In:} \texttt{MachineId}. \textbf{Out:} \texttt{Assignment} or enqueue.
+      \textbf{Proc:} Mark machine \texttt{failed-waiting}; call \texttt{ServiceManager};
+      if assigned, call \texttt{SampleExp(MTTR)} and enqueue a repair-completion event.
+      [FR-5.2, FR-6.2--6.3, FR-7.1] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{HandleRepair}
+    & \textbf{In:} \texttt{MachineId}, \texttt{AdjusterId}. \textbf{Out:} new failure
+      event + possible next assignment.
+      \textbf{Proc:} Mark machine \texttt{operational}; schedule its next failure via
+      \texttt{SampleExp(MTTF)}; call \texttt{ServiceManager} to release the adjuster.
+      [FR-5.4, FR-6.4--6.5, FR-7.2--7.3] \\
+  \hline
+  \texttt{ServiceManager}
+    & \textbf{In:} notification (\texttt{machine-failed} or \texttt{adjuster-released}).
+      \textbf{Out:} \texttt{Assignment} or \texttt{null}.
+      \textbf{Proc:} Enforces FR-6.1 invariant: on \texttt{machine-failed}, scan
+      idle-adjuster queue for a qualified adjuster; on \texttt{adjuster-released}, scan
+      machine-waiting queue for the first machine the adjuster can repair. Never leaves
+      an eligible pair idle. [FR-6.1--6.6] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{SampleExp}
+    & \textbf{In:} mean $\mu$.
+      \textbf{Out:} sample $\sim \text{Exp}(1/\mu)$.
+      \textbf{Proc:} $X = -\mu \ln(U)$ for $U \sim \text{Uniform}(0,1)$ from the
+      deterministic RNG (\texttt{SplittableRandom} seeded per FR-3.2 / FR-3.4).
+      [FR-1.3, FR-1.4] \\
+  \hline
+  \texttt{UpdateMetrics}
+    & \textbf{In:} state-transition stream.
+      \textbf{Out:} \texttt{MetricsDelta} written to D5.
+      \textbf{Proc:} On each \texttt{MachineState} transition, add
+      (\texttt{now} $-$ \texttt{LastTransitionTs}) to the appropriate counter for the
+      \emph{previous} state. Same for \texttt{AdjusterState}. [FR-8.1--8.5] \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{PresentResults}
+    & \textbf{In:} \texttt{AggMetrics}. \textbf{Out:} on-screen report + optional CSV.
+      \textbf{Proc:} Calls \texttt{FormatReport}; on user \texttt{ExportCSV}, calls
+      \texttt{ExportCSV}. [FR-9.1--9.4, FR-10.7--10.8] \\
+  \hline
+  \texttt{FormatReport}
+    & \textbf{In:} \texttt{AggMetrics}. \textbf{Out:} \texttt{SimulationReport}
+      (Swing table model).
+      \textbf{Proc:} Compute per-category and average utilisations per FR-8.1--8.4;
+      two-decimal rounding. \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{ExportCSV}
+    & \textbf{In:} \texttt{AggMetrics}, \texttt{FilePath}.
+      \textbf{Out:} \texttt{ExportOk} flag.
+      \textbf{Proc:} Emit UTF-8 CSV per Appendix~B of the SRS. [FR-9.2] \\
+  \hline
+\end{longtable}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Requirements Traceability}
+\label{sec:trace}
+
+\begin{longtable}{|L{3cm}|L{3.5cm}|L{3cm}|L{4cm}|}
+  \hline
+  \thead{SRS Req.\ ID} & \thead{DFD Process} & \thead{Data Store} & \thead{Structure-chart Module} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  FR-1.1 -- FR-1.2 & 1.0 & D1 & ReadConfigForm, ValidateConfig \\
+  \hline
+  FR-1.3, FR-1.4   & 2.5 & D3 & SampleExp \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-2.1 -- FR-2.4 & 1.0 & D1 & ReadConfigForm, ValidateConfig \\
+  \hline
+  FR-3.1, FR-3.2   & 1.0 & D1 & ValidateConfig, SampleExp \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-3.3, FR-3.4   & 1.0, 2.0 & D1 & SimulationController (sweep loop) \\
+  \hline
+  FR-4.1 -- FR-4.3 & 2.2 & D3 & EventLoop, PopNextEvent \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-5.1           & 2.1 & D2, D3 & InitializeState \\
+  \hline
+  FR-5.2 -- FR-5.4 & 2.3, 2.4 & D2, D3 & HandleFailure, HandleRepair \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-6.1 -- FR-6.6 & 3.0 & D4 & ServiceManager \\
+  \hline
+  FR-6.7           & 1.0 & --- & ValidateConfig \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-7.1 -- FR-7.3 & 2.3, 2.4, 2.5 & D3 & HandleFailure, HandleRepair, SampleExp \\
+  \hline
+  FR-8.1 -- FR-8.5 & 4.0 & D5 & UpdateMetrics, FormatReport \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-8.6           & 5.0 & --- & FormatReport \\
+  \hline
+  FR-9.1           & 5.0 & D5 & FormatReport \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-9.2           & 5.0 & D5 & ExportCSV \\
+  \hline
+  FR-9.3           & 2.2 & --- & EventLoop (progress callback) \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-9.4           & 5.0 & D5 & FormatReport (sweep chart) \\
+  \hline
+  FR-10.1 -- FR-10.11 & 1.0, 5.0 & --- & GetUserInput, PresentResults, SimulationController \\
+  \hline
+\end{longtable}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Revision History}
+
+\begin{longtable}{|L{2cm}|L{3cm}|L{4cm}|L{4.5cm}|}
+  \hline
+  \thead{Version} & \thead{Date} & \thead{Author} & \thead{Description} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  1.0 & March 2026 & Project Team
+    & Initial SA/SD with hand-authored TikZ diagrams. \\
+  \hline
+  2.0 & \today & Project Team
+    & Replaced all hand-authored TikZ diagrams with PlantUML sources
+      (\texttt{puml/}) that auto-layout cleanly and render to PNG. LaTeX now
+      consumes the PNGs via \texttt{\textbackslash includegraphics}, eliminating the
+      overlap / collision issues observed in v1.0. Data and flag couples moved from
+      the structure chart into Table~\ref{tbl:couples} to keep the rendered diagram
+      readable. All SRS cross-references retained. \\
+  \hline
+\end{longtable}
+
+\vfill
+\begin{center}
+  \color{medblue}\rule{0.6\linewidth}{0.5pt}\\[0.5em]
+  \color{gray}\small\textit{End of Document --- Factory Machine Simulation Software SA/SD v2.0}
+\end{center}
+
+\end{document}

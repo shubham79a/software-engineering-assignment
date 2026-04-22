@@ -1,0 +1,24 @@
+@startuml context
+' Context DFD (Level 0) --- Factory Machine Simulation Software
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam rectangle {
+  BackgroundColor #FFE6CC
+  BorderColor     #1F3864
+  FontColor       #1F3864
+}
+skinparam usecase {
+  BackgroundColor #DBE5F4
+  BorderColor     #1F3864
+  FontColor       #1F3864
+}
+skinparam arrow {
+  Color #1F3864
+}
+
+rectangle "Factory\nManager" as FM
+usecase "  **0**\nFactory Machine\nSimulation\nSoftware" as SYS
+
+FM -right-> SYS : Configuration,\nControlCommand
+SYS -left-> FM  : SimulationReport,\nProgressUpdate,\nConfigWarning
+@enduml

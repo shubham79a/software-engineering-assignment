@@ -1,0 +1,21 @@
+@startuml state_machine
+title Machine State-Chart
+skinparam shadowing false
+skinparam state {
+  BackgroundColor      #E2EFDA
+  BorderColor          #1F3864
+  ArrowColor           #1F3864
+  FontColor            #1F3864
+  StartColor           #1F3864
+  EndColor             #1F3864
+}
+
+[*] --> operational : / scheduleFailure()
+state operational           : up and running
+state "failed-waiting" as fw : failed, awaiting adjuster
+state "under-repair"   as ur : being serviced
+
+operational --> fw : FailureEvent / notifyServiceMgr()
+fw          --> ur : Assignment(a) / sampleRepair()
+ur          --> operational : RepairComplete / scheduleFailure()
+@enduml

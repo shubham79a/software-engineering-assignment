@@ -1,0 +1,951 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{parskip}
+\usepackage{amsmath}
+\setlength{\headheight}{14pt}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{lastpage}
+
+% ── Colors ────────────────────────────────────────────────────────────────────
+\definecolor{darkblue}{RGB}{31,56,100}
+\definecolor{medblue}{RGB}{46,80,144}
+\definecolor{lightblue}{RGB}{238,242,248}
+\definecolor{tableheadbg}{RGB}{31,56,100}
+\definecolor{rowaltbg}{RGB}{238,242,248}
+\definecolor{hred}{RGB}{192,0,0}
+\definecolor{mred}{RGB}{127,127,0}
+\definecolor{lgreen}{RGB}{0,128,0}
+\definecolor{gray}{RGB}{136,136,136}
+
+% ── Hyperref Setup ────────────────────────────────────────────────────────────
+\hypersetup{
+    colorlinks=true,
+    linkcolor=medblue,
+    urlcolor=medblue,
+    pdftitle={SRS - Factory Machine Simulation Software v1.2},
+    pdfauthor={Project Team}
+}
+
+% ── Section Title Formatting ──────────────────────────────────────────────────
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}
+  {\thesection}{1em}{}
+  [\vspace{2pt}\color{medblue}\titlerule[1pt]\vspace{4pt}]
+
+\titleformat{\subsection}
+  {\large\bfseries\color{medblue}}
+  {\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{medblue}}
+  {\thesubsubsection}{1em}{}
+
+% ── Header & Footer ───────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{medblue} Software Requirements Specification}
+\fancyhead[R]{\small\color{gray} Factory Machine Simulation Software}
+\fancyfoot[L]{\small\color{gray} Version 1.2 \textbar\ Confidential}
+\fancyfoot[R]{\small\color{gray} Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+% ── Table Column Types ────────────────────────────────────────────────────────
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% ── Table Header Macro ────────────────────────────────────────────────────────
+\renewcommand{\thead}[1]{%
+  \cellcolor{tableheadbg}\color{white}\textbf{#1}%
+}
+
+% ── Requirement Box Macro ─────────────────────────────────────────────────────
+\newcommand{\req}[2]{%
+  \noindent\textbf{\color{medblue}#1:} #2\par\smallskip
+}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── COVER PAGE ────────────────────────────────────────────────────────────────
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{3cm}
+  {\Huge\bfseries\color{darkblue} SOFTWARE REQUIREMENTS\\[0.4em] SPECIFICATION}\\[1em]
+  {\LARGE\color{medblue} Factory Machine Simulation Software}\\[3cm]
+
+  \begin{tabular}{|L{4cm}|L{8cm}|}
+    \hline
+    \rowcolor{tableheadbg}
+    \color{white}\textbf{Document Type} & \color{white} Software Requirements Specification (SRS) \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject}           & Software Engineering \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject Code}      & CS3004 \\
+    \hline
+    \textbf{Version}           & 1.2 \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Date}              & \today \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Group Members}     &
+      \begin{tabular}[t]{@{}L{4cm} L{3.5cm}@{}}
+        Kanhaiya Mandal        & : 2023UG1037 \\[3pt]
+        Shubham Kumar          & : 2023UG1001 \\[3pt]
+        Shivam Kumar           & : 2023UG1062 \\[3pt]
+        Aditya Gautam          & : 2023UG1019 \\
+      \end{tabular} \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Institution}       & Indian Institute of Information Technology Ranchi, Jharkhand \\
+    \hline
+  \end{tabular}
+\end{center}
+\vfill
+\begin{center}
+  \color{gray}\small\textit{Copying of assignments is considered a serious offense.}
+\end{center}
+\newpage
+
+% ── TABLE OF CONTENTS ─────────────────────────────────────────────────────────
+\thispagestyle{fancy}
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+
+\subsection{Purpose}
+
+This Software Requirements Specification (SRS) document describes the functional and
+non-functional requirements for the \textbf{Factory Machine Simulation Software}. The
+purpose of this document is to provide a comprehensive, unambiguous description of the
+system's behaviour to guide development, testing, and validation of the software.
+
+This simulation software will help factory management determine the optimal number of
+adjusters required to maintain machine uptime and maximise utilisation efficiency. The
+SRS serves as a contractual agreement between stakeholders and the development team.
+
+\subsection{Scope}
+
+The Factory Machine Simulation Software is designed to simulate the operation of a factory
+environment containing multiple categories of machines (e.g., lathe, turning, drilling,
+soldering). The software will:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Model machine failure behaviour using an exponential inter-failure distribution
+        parameterised by Mean Time to Failure (MTTF) for each category.
+  \item Simulate repair durations using an exponential distribution parameterised by Mean
+        Time to Repair (MTTR) for each category.
+  \item Simulate a queue-based assignment system managed by a Service Manager entity,
+        respecting adjuster expertise constraints.
+  \item Track and report machine utilisation and adjuster utilisation metrics.
+  \item Allow configurable simulation parameters including machine counts, adjuster
+        counts, MTTF, and MTTR values.
+  \item Support batch execution of parameter-sweep scenarios so that the user can study
+        how machine and adjuster utilisation vary with the number of machines, the
+        number of adjusters, and the MTTF / MTTR values.
+  \item Be used by different factories to determine the optimum number of adjusters to employ.
+\end{itemize}
+
+\noindent The software is \textbf{NOT} intended to:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Control actual physical machines in real time.
+  \item Handle financial or payroll management of adjusters.
+  \item Provide predictive maintenance beyond MTTF-based modelling.
+\end{itemize}
+
+\subsection{Definitions, Acronyms, and Abbreviations}
+
+\begin{longtable}{|L{3.5cm}|L{10cm}|}
+  \hline
+  \thead{Term / Acronym} & \thead{Definition} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  \textbf{SRS}                      & Software Requirements Specification \\
+  \hline
+  \textbf{MTTF}                     & Mean Time to Failure --- the average operating time before a machine fails; used as the mean of the exponential inter-failure distribution \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{MTTR}                     & Mean Time to Repair --- the average time taken to repair a failed machine of a given category; a property of the machine category (not of the adjuster); used as the mean of the exponential repair-time distribution \\
+  \hline
+  \textbf{Machine Utilisation}      & The percentage of total simulated time during which a machine is in the operational state (i.e., neither in the failed-waiting state nor under repair) \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{Adjuster Utilisation}     & The percentage of total simulated time during which an adjuster is actively repairing a machine \\
+  \hline
+  \textbf{Service Manager}          & The software entity that coordinates machine-adjuster assignments via the waiting queues \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{Machine-Waiting Queue}    & FIFO queue of failed machines awaiting an eligible adjuster \\
+  \hline
+  \textbf{Idle-Adjuster Queue}      & FIFO queue of free adjusters awaiting an eligible machine \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{Adjuster}                 & A modelled technician entity responsible for repairing machines in one or more qualified categories \\
+  \hline
+  \textbf{Machine}                  & A modelled factory-floor entity that alternates between operational and failed states \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{DES}                      & Discrete-Event Simulation --- a simulation paradigm in which the system state changes only at discrete points in (simulated) time corresponding to events \\
+  \hline
+  \textbf{Event Calendar}           & A priority queue of future events ordered by their scheduled simulated timestamp \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{Exponential Distribution} & A continuous probability distribution characterised by a single rate parameter $\lambda = 1/\mu$, where $\mu$ is the mean; commonly used to model memoryless failure and service times \\
+  \hline
+  \textbf{Machine Repair Model}     & A finite-source queueing model (also known as the machine interference problem) in which a fixed population of $N$ machines is served by $c$ repair servers; used in Appendix~\ref{sec:scenario} as the analytical reference \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{Parameter Sweep}          & A batch execution of multiple simulation runs in which one or more configuration parameters (e.g., number of adjusters) are varied across a specified range \\
+  \hline
+  \textbf{SA/SD}                    & Structured Analysis / Structured Design \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{UML}                      & Unified Modelling Language \\
+  \hline
+  \textbf{GUI}                      & Graphical User Interface \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{Java Swing}               & A Java GUI widget toolkit used to develop the user interface \\
+  \hline
+\end{longtable}
+
+\subsection{Overview}
+
+The remainder of this document is organised as follows:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Section 2} provides the overall description of the system, including product
+        perspective, functions, users, constraints, and assumptions.
+  \item \textbf{Section 3} details the specific functional requirements of the system.
+  \item \textbf{Section 4} details the non-functional requirements including performance,
+        usability, reliability, and portability.
+  \item \textbf{Section 5} contains the appendix with a worked verification scenario,
+        a CSV export schema, a traceability matrix, and the revision history.
+\end{itemize}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Overall Description}
+
+\subsection{Product Perspective}
+
+The Factory Machine Simulation Software is a standalone desktop application implemented
+in \textbf{Java} with a \textbf{Java Swing}-based graphical user interface. It does not
+interface with any external production control systems or databases. The simulation
+operates entirely within the application, processing user-defined parameters and
+generating utilisation reports.
+
+The system interacts with the following entities:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Factory Manager / User:} Provides input parameters (machine types, counts,
+        MTTF values, MTTR values, adjuster details) and interprets simulation output to make
+        staffing decisions.
+  \item \textbf{Service Manager (Software Entity):} Internal component that manages the
+        waiting queues and enforces expertise constraints.
+  \item \textbf{Adjusters (Modelled Entities):} Represented within the simulation to track
+        assignment, busy, and idle states. Not real persons during execution.
+  \item \textbf{Machines (Modelled Entities):} Represented within the simulation to model
+        failure and repair cycles. Not physical machines.
+\end{itemize}
+
+\subsection{Product Functions}
+
+At a high level, the system shall:
+
+\begin{enumerate}[leftmargin=1.8em]
+  \item Accept configuration inputs for machine categories, machine counts per category,
+        MTTF and MTTR values per category, adjuster qualifications, and simulation duration.
+  \item Simulate machine inter-failure times and repair durations by sampling from
+        exponential distributions with the configured MTTF and MTTR means respectively.
+  \item Maintain the Service Manager's waiting queues with the invariant described in
+        FR-6.1 (no \emph{eligible} pairing may be left idle).
+  \item On machine failure, assign the machine to a qualified idle adjuster immediately
+        (if one exists), or enqueue it in the machine-waiting queue otherwise.
+  \item On adjuster availability, scan the machine-waiting queue for the first machine the
+        adjuster is qualified to repair and assign it; enqueue the adjuster in the
+        idle-adjuster queue if no such machine exists.
+  \item Track machine uptime and downtime throughout the simulation.
+  \item Track adjuster busy time and idle time throughout the simulation.
+  \item Compute and display machine utilisation and adjuster utilisation statistics.
+  \item Allow the user to run multiple simulation scenarios with varying parameters,
+        including batch parameter-sweep runs.
+  \item Allow the user to pause, resume, or stop an in-progress simulation.
+\end{enumerate}
+
+\subsection{User Classes and Characteristics}
+
+\begin{longtable}{|L{3cm}|L{6cm}|L{4.5cm}|}
+  \hline
+  \thead{User Class} & \thead{Description} & \thead{Privilege Level} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  \textbf{Factory Manager}
+    & Primary user. Configures simulation parameters and interprets results to make staffing decisions.
+    & Full access to all features \\
+  \hline
+  \textbf{Operations Analyst}
+    & Uses the software to run multiple scenarios and generate comparative reports.
+    & Full access to all features \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{System Administrator}
+    & Installs and maintains the application on factory workstations.
+    & Configuration and maintenance access \\
+  \hline
+\end{longtable}
+
+\subsection{Operating Environment}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Platform:} Desktop application (Windows 10+ / Ubuntu 20.04+ / macOS 11+)
+  \item \textbf{Implementation Language:} Java (JDK 8 or above)
+  \item \textbf{User Interface:} Java Swing
+  \item \textbf{Minimum RAM:} 512 MB
+  \item \textbf{Minimum Disk Space:} 100 MB
+  \item \textbf{Display:} Minimum 1024 $\times$ 768 resolution
+  \item \textbf{Reference Hardware for Performance Targets:} Intel Core i5 (8th Gen or equivalent), 8 GB RAM, SSD storage
+\end{itemize}
+
+\subsection{Design and Implementation Constraints}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item The system must be implemented entirely in Java.
+  \item The user interface must be developed using Java Swing.
+  \item The simulation must use discrete-event simulation (DES) principles with a
+        continuous simulated clock advanced by event timestamps from an event calendar.
+  \item Machine inter-failure times and repair durations shall be sampled from exponential
+        distributions using the configured MTTF and MTTR values as the respective means.
+  \item The Service Manager maintains two separate waiting queues (machine-waiting and
+        idle-adjuster) but must guarantee that no eligible (adjuster, machine) pairing
+        is ever left idle. See FR-6.1.
+  \item Adjuster expertise must be respected: an adjuster may only be assigned to a machine
+        category they are qualified to service.
+  \item No external database or network connectivity is required.
+  \item The application shall be delivered as a single executable JAR file.
+\end{itemize}
+
+\subsection{Assumptions and Dependencies}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item Machine inter-failure times follow an exponential distribution with mean equal to
+        MTTF. This provides memoryless failure behaviour consistent with standard reliability
+        modelling.
+  \item Repair durations follow an exponential distribution with mean equal to MTTR.
+  \item An adjuster is considered idle when not assigned to any machine.
+  \item The simulation uses simulated (virtual) time; the clock is a floating-point counter
+        advanced by event timestamps --- not wall-clock time.
+  \item The software assumes inputs are provided in good faith; input validation is required
+        but adversarial inputs are not a primary concern.
+  \item A machine resumes its failure cycle (sampling a new inter-failure time) immediately
+        upon returning to the operational state after repair.
+  \item At simulation start ($t = 0$), every machine is in the operational state and every
+        adjuster is idle; the idle-adjuster queue is populated in configuration order.
+\end{itemize}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Specific Functional Requirements}
+
+\subsection{Input Configuration Requirements}
+
+\subsubsection{Machine Category Configuration}
+
+\req{FR-1.1}{The system shall allow the user to define one or more machine categories
+(e.g., lathe, turning, drilling, soldering).}
+
+\req{FR-1.2}{For each machine category, the system shall accept:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Category name (non-empty string, unique within the configuration)
+  \item Total number of machines in that category (positive integer, $\geq 1$)
+  \item Mean Time to Failure (MTTF) in simulated time units (positive real number)
+  \item Mean Time to Repair (MTTR) in simulated time units (positive real number)
+\end{itemize}
+
+\req{FR-1.3}{The system shall use the MTTF value as the mean of an exponential distribution
+to sample inter-failure times ($\lambda_{\text{fail}} = 1/\text{MTTF}$).}
+
+\req{FR-1.4}{The system shall use the MTTR value as the mean of an exponential distribution
+to sample individual repair durations ($\lambda_{\text{repair}} = 1/\text{MTTR}$).
+MTTR is a property of the machine category, independent of which adjuster performs the
+repair.}
+
+\subsubsection{Adjuster Configuration}
+
+\req{FR-2.1}{The system shall allow the user to define one or more adjusters.}
+
+\req{FR-2.2}{For each adjuster, the system shall accept:}
+\begin{itemize}[leftmargin=1.5em]
+  \item Adjuster identifier / name (non-empty string, unique within the configuration)
+  \item One or more machine categories the adjuster is qualified to service
+\end{itemize}
+
+\req{FR-2.3}{The system shall support adjusters who are qualified to service multiple
+machine categories.}
+
+\req{FR-2.4}{The system shall prevent the user from defining an adjuster with no
+assigned categories and shall display a clear error message if attempted.}
+
+\subsubsection{Simulation Configuration}
+
+\req{FR-3.1}{The system shall allow the user to specify the total simulation duration
+in simulated time units (positive real number).}
+
+\req{FR-3.2}{The system shall allow the user to optionally specify an integer random seed
+for reproducible simulation results. If no seed is provided, a random seed shall be used
+and displayed post-run so results can be reproduced.}
+
+\req{FR-3.3}{The system shall support \textbf{parameter-sweep} configuration. The user
+shall be able to designate one or more parameters (\textit{number of adjusters},
+\textit{number of machines per category}, \textit{MTTF per category}, \textit{MTTR per
+category}) as \emph{swept}, supplying for each a range (min, max, step) or an explicit
+list of values. When a sweep is configured, the system shall execute the Cartesian product
+of the sweep points as a batch of runs and persist the per-run utilisation results so
+the user can study how utilisation varies with the swept parameters.}
+
+\req{FR-3.4}{For a parameter-sweep batch, the system shall use the base random seed
+(FR-3.2) plus the run index as the seed for each run, so that an entire batch is
+reproducible from a single base seed.}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Simulation Engine Requirements}
+
+\subsubsection{Discrete-Event Simulation Clock}
+
+\req{FR-4.1}{The simulation engine shall implement a discrete-event simulation (DES)
+architecture with a continuous floating-point simulated clock.}
+
+\req{FR-4.2}{The simulation clock shall advance from one event to the next by processing
+the earliest-timestamped event from the event calendar. No fixed time-step (tick) shall
+be used. When two or more events share an identical timestamp, they shall be processed
+in FIFO order of insertion into the event calendar, and within a single simulated instant
+\emph{all} failure events are processed before \emph{any} repair-completion events, so
+that assignment decisions see the complete set of newly-failed machines. This ordering
+must be deterministic to satisfy NFR-R3.}
+
+\req{FR-4.3}{The simulation shall terminate when the simulated clock exceeds the configured
+simulation duration or when a user-initiated stop is received.}
+
+\subsubsection{Machine Failure Modelling}
+
+\req{FR-5.1}{At simulation start ($t = 0$), all machines shall be in the operational state
+and all adjusters shall be in the idle state. The idle-adjuster queue shall be populated
+in configuration order. An initial failure event for each machine shall be scheduled by
+sampling from $\text{Exp}(1/\text{MTTF})$.}
+
+\req{FR-5.2}{Upon a machine failure event, the machine shall transition to the failed
+state and the Service Manager shall be notified to initiate assignment.}
+
+\req{FR-5.3}{The system shall track the state of each individual machine:
+\textit{operational}, \textit{failed-waiting} (failed and awaiting an adjuster), or
+\textit{under-repair} (failed and currently being serviced). For utilisation purposes
+(FR-8.1) only the \textit{operational} state counts as up-time.}
+
+\req{FR-5.4}{Upon restoration to the operational state after repair, the machine shall
+immediately schedule its next failure event by sampling a new inter-failure time from
+$\text{Exp}(1/\text{MTTF})$.}
+
+\subsubsection{Waiting-Queue Management (Service Manager)}
+
+\req{FR-6.1}{\textbf{Queue invariant.} The Service Manager maintains two FIFO queues: the
+\emph{machine-waiting queue} (failed machines awaiting an adjuster) and the
+\emph{idle-adjuster queue} (adjusters awaiting a machine).
+\begin{itemize}[leftmargin=1.5em]
+  \item When every adjuster is qualified for every machine category (the
+        fully-interchangeable case described in the original problem statement), at least
+        one of the two queues is always empty.
+  \item When expertise constraints apply, both queues may contain entries simultaneously
+        provided that no (waiting-machine, idle-adjuster) pair is eligible ---
+        i.e., for every idle adjuster $a$ and every waiting machine $m$, $a$ is
+        \emph{not} qualified to repair $m$. The Service Manager shall, on every state
+        change, assign every eligible (adjuster, machine) pair before returning control
+        to the event loop; idle--idle pairings are forbidden.
+\end{itemize}}
+
+\req{FR-6.2}{When a machine fails and at least one \textbf{qualified} idle adjuster
+exists, the Service Manager shall select the qualified adjuster at the front of the
+idle-adjuster queue (i.e., the adjuster with the longest idle time who is qualified for
+that machine's category) and assign the machine to that adjuster immediately.}
+
+\req{FR-6.3}{When a machine fails and no qualified idle adjuster exists, the machine
+shall be placed at the rear of the machine-waiting queue.}
+
+\req{FR-6.4}{When an adjuster becomes available (finishes a repair) and one or more
+machines are waiting in the machine-waiting queue, the Service Manager shall scan the
+queue from the front and assign the adjuster to the \textbf{first machine the adjuster
+is qualified to repair}. Machines scanned past remain in their existing queue positions.}
+
+\req{FR-6.5}{If no waiting machine matches the newly available adjuster's qualifications,
+the adjuster shall be placed at the rear of the idle-adjuster queue. The machine-waiting
+queue is left unchanged (this is the expertise-constrained case permitted by FR-6.1).}
+
+\req{FR-6.6}{The Service Manager shall strictly enforce adjuster expertise: an adjuster
+shall never be assigned to a machine category they are not qualified to service.}
+
+\req{FR-6.7}{If a machine category has no qualified adjuster in the configuration
+(a \emph{stranded category}), the system shall display a blocking configuration warning
+to the user before the simulation begins and require explicit confirmation before
+proceeding, because machines in that category will accumulate indefinitely.}
+
+\subsubsection{Repair Process}
+
+\req{FR-7.1}{Upon assignment, the adjuster shall begin repairing the machine for a duration
+sampled from $\text{Exp}(1/\text{MTTR})$ for the machine's category.}
+
+\req{FR-7.2}{Upon completion of repair, the machine shall return to the operational state
+and a new failure event shall be scheduled per FR-5.4.}
+
+\req{FR-7.3}{Upon completion of repair, the adjuster shall be released and the Service
+Manager shall be notified per FR-6.4 and FR-6.5.}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Output and Reporting Requirements}
+
+\subsubsection{Utilisation Metrics}
+
+\req{FR-8.1}{The system shall compute and display the machine utilisation for each machine
+category, defined as:}
+
+\begin{equation}
+  \text{Machine Utilisation (\%)} =
+  \frac{\sum_{i=1}^{N_{\text{machines}}} \text{Operational Time}_i}
+       {N_{\text{machines}} \times T_{\text{sim}}} \times 100
+\end{equation}
+
+\noindent where $\text{Operational Time}_i$ is the total simulated time for which machine
+$i$ was in the \textit{operational} state (excluding both \textit{failed-waiting} and
+\textit{under-repair} time), $N_{\text{machines}}$ is the number of machines in the
+category, and $T_{\text{sim}}$ is the total simulation duration.
+
+\req{FR-8.2}{The system shall compute and display the adjuster utilisation for each
+individual adjuster, defined as:}
+
+\begin{equation}
+  \text{Adjuster Utilisation (\%)} =
+  \frac{\text{Total Busy Time of adjuster}}{T_{\text{sim}}} \times 100
+\end{equation}
+
+\req{FR-8.3}{The system shall display the average machine utilisation across all machines.}
+
+\req{FR-8.4}{The system shall display the average adjuster utilisation across all adjusters.}
+
+\req{FR-8.5}{The system shall display the total number of machine failures and completed
+repairs during the simulation, per category and overall.}
+
+\req{FR-8.6}{The system shall display the random seed used for the completed run, so that
+the user may reproduce the results.}
+
+\subsubsection{Simulation Report}
+
+\req{FR-9.1}{At the end of a simulation run, the system shall display a summary report
+including all utilisation metrics in a clearly labelled tabular format.}
+
+\req{FR-9.2}{The system shall allow the user to export the simulation report to a CSV file.
+The CSV format shall conform to the schema defined in Appendix~\ref{sec:csvschema}.
+When exporting a parameter-sweep batch, the report shall include one row set per run with
+the swept parameter values recorded in the metadata section.}
+
+\req{FR-9.3}{The system shall display the current simulated clock value as a progress
+indicator during execution, updated at least once per 500~ms of wall-clock time.}
+
+\req{FR-9.4}{For parameter-sweep batches, the system shall render a summary chart or table
+showing machine utilisation and adjuster utilisation as a function of each swept
+parameter, to support decision-making on the optimum adjuster count.}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{User Interface Requirements}
+
+\req{FR-10.1}{The system shall provide a graphical user interface built using Java Swing.}
+
+\req{FR-10.2}{The GUI shall provide input forms for all configuration parameters described
+in Section~3.1, including the optional parameter-sweep controls (FR-3.3).}
+
+\req{FR-10.3}{The GUI shall provide a \textbf{Start Simulation} button to initiate the
+simulation. This button shall be disabled while a simulation is running.}
+
+\req{FR-10.4}{The GUI shall provide a \textbf{Pause / Resume} button that suspends and
+resumes execution of a running simulation. This button shall be enabled only while a
+simulation is running.}
+
+\req{FR-10.5}{The GUI shall provide a \textbf{Stop Simulation} button that terminates the
+current simulation run before the configured duration is reached. Upon stopping, partial
+results shall be computed and displayed up to the current simulated clock value.}
+
+\req{FR-10.6}{The GUI shall provide a \textbf{Reset} button to clear all inputs and results.
+The Reset button shall prompt for user confirmation if a simulation is currently running.}
+
+\req{FR-10.7}{The GUI shall display simulation results in clearly labelled output panels.}
+
+\req{FR-10.8}{The GUI shall provide an \textbf{Export Report} button to save results to a
+CSV file per FR-9.2. This button shall be enabled only after a simulation run has completed
+or been stopped.}
+
+\req{FR-10.9}{The system shall validate all user inputs before starting the simulation and
+display specific, actionable error messages for each invalid input field.}
+
+\req{FR-10.10}{All input fields shall carry descriptive labels and tooltips explaining
+expected values, units, and valid ranges.}
+
+\req{FR-10.11}{The system shall display a blocking configuration warning (per FR-6.7) in
+the GUI before simulation start if any machine category has no qualified adjuster.}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Non-Functional Requirements}
+
+\subsection{Performance Requirements}
+
+\begin{longtable}{|L{1.8cm}|L{3cm}|L{5.5cm}|L{3cm}|}
+  \hline
+  \thead{ID} & \thead{Requirement} & \thead{Description} & \thead{Metric} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  \textbf{NFR-P1} & Simulation Speed
+    & A run of 10{,}000 simulated time units with up to 500 machines and 50 adjusters
+      shall complete on the reference hardware (Intel Core i5 8th Gen, 8 GB RAM).
+    & $<$ 30 seconds \\
+  \hline
+  \textbf{NFR-P2} & UI Responsiveness
+    & The GUI shall remain responsive during simulation execution (simulation runs on
+      a background thread).
+    & No EDT freeze $>$ 500\,ms \\
+  \hline
+  \rowcolor{rowaltbg}
+  \textbf{NFR-P3} & Startup Time
+    & The application shall start and be ready for user input promptly after launch.
+    & $<$ 5 seconds \\
+  \hline
+  \textbf{NFR-P4} & Progress Update Rate
+    & The simulated clock progress indicator shall refresh at a rate perceptible to the user.
+    & $\geq$ 2 updates/second \\
+  \hline
+\end{longtable}
+
+\subsection{Usability Requirements}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{NFR-U1:} The system shall provide a user interface that requires no
+        programming knowledge to operate.
+  \item \textbf{NFR-U2:} All input fields shall have descriptive labels and tooltips
+        explaining expected values, units, and valid ranges (see also FR-10.10).
+  \item \textbf{NFR-U3:} Error messages shall be specific, identifying the offending
+        field and the corrective action required.
+  \item \textbf{NFR-U4:} Simulation results shall be presented in a tabular format that
+        is easy to read and interpret without domain expertise in DES.
+  \item \textbf{NFR-U5:} A first-time user with basic computer skills shall be able to
+        configure and run a simulation within 15 minutes without consulting documentation.
+\end{itemize}
+
+\subsection{Reliability Requirements}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{NFR-R1:} The system shall not crash or produce erroneous results for any
+        valid input combination.
+  \item \textbf{NFR-R2:} The system shall handle all boundary conditions gracefully,
+        including: zero idle adjusters, all machines simultaneously in the failed state,
+        and a simulation duration of zero.
+  \item \textbf{NFR-R3:} Simulation results shall be fully deterministic for a given
+        random seed and identical set of input parameters. Tie-breaking between events
+        with identical timestamps shall follow the rules in FR-4.2.
+  \item \textbf{NFR-R4:} Results shall be consistent across repeated runs with the same
+        seed and inputs, regardless of platform (Windows, Linux, macOS).
+  \item \textbf{NFR-R5:} The verification scenario defined in Appendix~\ref{sec:scenario}
+        shall produce utilisation values within $\pm$1.5\% absolute of the analytically
+        predicted values when run with 50{,}000 simulated time units and averaged over
+        10 runs with distinct seeds.
+\end{itemize}
+
+\subsection{Maintainability Requirements}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{NFR-M1:} The source code shall follow standard Java coding conventions
+        (Oracle Code Conventions) and every public class and method shall have a Javadoc
+        comment.
+  \item \textbf{NFR-M2:} The codebase shall be structured in a modular manner with clear
+        separation between: simulation engine, event calendar, queue management, entity
+        models, and UI components.
+  \item \textbf{NFR-M3:} Adding a new machine category shall require no changes to the
+        core simulation logic or queue management code --- only configuration changes.
+\end{itemize}
+
+\subsection{Portability Requirements}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{NFR-PO1:} The software shall run on any platform supporting Java Runtime
+        Environment (JRE 8 or above), including Windows 10+, Ubuntu 20.04+, and macOS 11+.
+  \item \textbf{NFR-PO2:} The application shall be packaged as a single executable JAR
+        file requiring no installation or external dependencies.
+  \item \textbf{NFR-PO3:} The software shall not depend on any operating-system-specific
+        libraries or file paths.
+\end{itemize}
+
+\subsection{Security Requirements}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{NFR-S1:} The application does not require user authentication as it is a
+        standalone desktop tool.
+  \item \textbf{NFR-S2:} Exported simulation reports shall contain only simulation results
+        and shall not include any system-level information (OS version, username, file paths).
+  \item \textbf{NFR-S3:} Input validation (FR-10.9) shall prevent the application from
+        entering an undefined or erroneous state due to malformed, empty, or out-of-range
+        inputs.
+\end{itemize}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Appendix}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Worked Verification Scenario}
+\label{sec:scenario}
+
+The following scenario provides a baseline for verifying the correctness of the simulation
+engine against an analytical reference. For a sufficiently long run
+($\geq$ 50{,}000 simulated time units, averaged over $\geq$ 10 seeds) the measured
+utilisation values should converge to the analytical predictions within the
+NFR-R5 tolerance.
+
+\begin{longtable}{|L{5cm}|L{8cm}|}
+  \hline
+  \thead{Parameter} & \thead{Value} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  Machine category       & Lathe \\
+  \hline
+  Number of machines $N$ & 3 \\
+  \hline
+  \rowcolor{rowaltbg}
+  MTTF                   & 100 simulated time units \\
+  \hline
+  MTTR                   & 10 simulated time units \\
+  \hline
+  \rowcolor{rowaltbg}
+  Number of adjusters $c$ & 1 (qualified for Lathe) \\
+  \hline
+  Simulation duration    & 50{,}000 simulated time units \\
+  \hline
+\end{longtable}
+
+\noindent\textbf{Analytical model --- finite-source machine repair (machine-interference)
+model.} This is \emph{not} an $M/M/1/3$ system. With $N = 3$ machines, $c = 1$ server,
+per-machine failure rate $\lambda = 1/\text{MTTF} = 0.01$, and repair rate
+$\mu = 1/\text{MTTR} = 0.1$, let $r = \lambda/\mu = 0.1$.
+
+The steady-state probability of $n$ broken machines (either waiting or under repair) is:
+\[
+  P_n = P_0 \cdot \binom{N}{n} \cdot n! \cdot r^n \quad \text{for } n = 0, 1, \dots, N
+\]
+(equivalent to the Erlang/finite-source formula with $c = 1$). Computing unnormalised
+weights:
+\[
+  w_0 = 1,\quad w_1 = 3 \cdot 0.1 = 0.3,\quad w_2 = 6 \cdot 0.01 = 0.06,
+  \quad w_3 = 6 \cdot 0.001 = 0.006
+\]
+Sum $S = 1.366$, so $P_0 = 1/1.366 \approx 0.7321$.
+
+\noindent\textbf{Expected number of broken machines:}
+\[
+  E[n] = \frac{0 + 0.3 + 0.12 + 0.018}{1.366} = \frac{0.438}{1.366} \approx 0.3207
+\]
+
+\noindent\textbf{Machine utilisation} (fraction of time a machine is operational):
+\[
+  U_{\text{machine}} = 1 - \frac{E[n]}{N} = 1 - \frac{0.3207}{3} \approx 0.8931
+  = \mathbf{89.3\%}
+\]
+
+\noindent\textbf{Adjuster utilisation} (fraction of time the server is busy):
+\[
+  U_{\text{adj}} = 1 - P_0 = 1 - 0.7321 \approx \mathbf{26.8\%}
+\]
+
+Measured values from the simulator must fall within $\pm 1.5\%$ absolute of these
+figures (NFR-R5) when the scenario is averaged over 10 runs of 50{,}000 simulated time
+units.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{CSV Export Schema}
+\label{sec:csvschema}
+
+The exported CSV file shall be UTF-8 encoded with a header row. The file shall contain
+two sections separated by a blank line. For a parameter-sweep batch, Section~1 is emitted
+once per run and Section~2 accumulates rows across all runs, with the \texttt{run\_index}
+column distinguishing them.
+
+\noindent\textbf{Section 1 -- Run Metadata}
+
+\begin{longtable}{|L{5cm}|L{8cm}|}
+  \hline
+  \thead{Column} & \thead{Description} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  \texttt{run\_timestamp}     & ISO-8601 wall-clock timestamp of the simulation run \\
+  \hline
+  \texttt{run\_index}         & Zero-based run index within a parameter-sweep batch; \texttt{0} for a single run \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{random\_seed}       & Integer seed used for this run \\
+  \hline
+  \texttt{simulation\_duration} & Configured simulation duration (simulated time units) \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{actual\_end\_time}  & Simulated clock value at end of run \\
+  \hline
+  \texttt{swept\_parameters}  & Semicolon-separated list of \texttt{name=value} pairs recording the swept-parameter values for this run (empty if no sweep) \\
+  \hline
+\end{longtable}
+
+\noindent\textbf{Section 2 -- Utilisation Results}
+
+\begin{longtable}{|L{5cm}|L{8cm}|}
+  \hline
+  \thead{Column} & \thead{Description} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  \texttt{run\_index}         & Matches the \texttt{run\_index} in Section~1 \\
+  \hline
+  \texttt{entity\_type}       & \texttt{MACHINE} or \texttt{ADJUSTER} \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{category}           & Machine category name (for machines); blank for adjusters \\
+  \hline
+  \texttt{entity\_id}         & Unique identifier of the machine or adjuster \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{utilisation\_pct}   & Utilisation percentage (two decimal places) \\
+  \hline
+  \texttt{total\_failures}    & Number of failures (machines) or repairs completed (adjusters) \\
+  \hline
+  \rowcolor{rowaltbg}
+  \texttt{total\_busy\_time}  & Total operational time (machines) or busy time (adjusters) \\
+  \hline
+\end{longtable}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Requirements Traceability Matrix}
+
+\begin{longtable}{|L{2.5cm}|L{5.5cm}|L{1.8cm}|L{1.8cm}|L{1.8cm}|}
+  \hline
+  \thead{Req.\ ID} & \thead{Requirement Description} & \thead{Priority} & \thead{Module} & \thead{Status} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  FR-1.1 -- FR-1.4 & Machine category, MTTF/MTTR config, distributions
+    & \textcolor{hred}{\textbf{High}} & Config UI & Pending \\
+  \hline
+  FR-2.1 -- FR-2.4 & Adjuster config and expertise mapping
+    & \textcolor{hred}{\textbf{High}} & Config UI & Pending \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-3.1 -- FR-3.2 & Simulation duration and seed config
+    & \textcolor{mred}{\textbf{Medium}} & Config UI & Pending \\
+  \hline
+  FR-3.3 -- FR-3.4 & Parameter-sweep configuration and reproducibility
+    & \textcolor{mred}{\textbf{Medium}} & Sweep Runner & Pending \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-4.1 -- FR-4.3 & DES clock, event calendar, deterministic tie-breaking
+    & \textcolor{hred}{\textbf{High}} & Sim Engine & Pending \\
+  \hline
+  FR-5.1 -- FR-5.4 & Machine failure modelling (exponential), 3-state tracking
+    & \textcolor{hred}{\textbf{High}} & Sim Engine & Pending \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-6.1 -- FR-6.7 & Two-queue Service Manager with expertise-aware assignment
+    & \textcolor{hred}{\textbf{High}} & Service Mgr & Pending \\
+  \hline
+  FR-7.1 -- FR-7.3 & Repair process and adjuster release
+    & \textcolor{hred}{\textbf{High}} & Sim Engine & Pending \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-8.1 -- FR-8.6 & Utilisation metric computation and seed display
+    & \textcolor{hred}{\textbf{High}} & Reporting & Pending \\
+  \hline
+  FR-9.1 -- FR-9.4 & Report generation, CSV export, progress display, sweep charts
+    & \textcolor{mred}{\textbf{Medium}} & Reporting & Pending \\
+  \hline
+  \rowcolor{rowaltbg}
+  FR-10.1 -- FR-10.11 & Java Swing GUI, Pause/Stop/Reset, validation
+    & \textcolor{hred}{\textbf{High}} & UI Layer & Pending \\
+  \hline
+  NFR-R5 & Verification scenario within $\pm$1.5\% tolerance (10 seeds)
+    & \textcolor{mred}{\textbf{Medium}} & Sim Engine & Pending \\
+  \hline
+\end{longtable}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\subsection{Revision History}
+
+\begin{longtable}{|L{2cm}|L{3cm}|L{4cm}|L{4.5cm}|}
+  \hline
+  \thead{Version} & \thead{Date} & \thead{Author} & \thead{Description} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  0.1 & February 2026 & Project Team & Initial Draft \\
+  \hline
+  1.0 & March 2026    & Project Team & Internal Review; first complete draft \\
+  \hline
+  \rowcolor{rowaltbg}
+  1.1 & March 2026    & Project Team & Pinned failure/repair distributions to exponential; resolved adjuster-expertise queue conflict (FR-6.2--6.6); added Pause/Stop GUI requirements (FR-10.4--10.5); specified DES clock model (FR-4.1--4.3); added hardware baseline to NFR-P1; defined CSV schema (Appendix~B); added verification scenario (Appendix~A); expanded glossary; improved traceability matrix \\
+  \hline
+  1.2 & \today        & Project Team & Rewrote FR-6.1 to resolve the invariant--expertise contradiction (two named queues; pairings invariant); added parameter-sweep support (FR-3.3--3.4, FR-9.4) with sweep column in CSV schema; split machine state into \textit{operational}/\textit{failed-waiting}/\textit{under-repair} (FR-5.3) and tightened the utilisation formula (FR-8.1); specified deterministic event tie-breaking (FR-4.2); specified initial state in FR-5.1; clarified MTTR is a property of the machine category in FR-1.4 and the glossary; corrected Appendix~A analytical model to the finite-source machine-repair (machine-interference) model with re-derived figures (89.3\% / 26.8\%); tightened NFR-R5 tolerance to $\pm$1.5\% averaged over 10 seeds; upgraded FR-6.7/FR-10.11 stranded-category warning to blocking \\
+  \hline
+\end{longtable}
+
+\vfill
+\begin{center}
+  \color{medblue}\rule{0.6\linewidth}{0.5pt}\\[0.5em]
+  \color{gray}\small\textit{End of Document --- Factory Machine Simulation Software SRS v1.2}
+\end{center}
+
+\end{document}

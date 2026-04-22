@@ -1,0 +1,19 @@
+@startuml state_adjuster
+title Adjuster State-Chart
+skinparam shadowing false
+skinparam state {
+  BackgroundColor      #E2EFDA
+  BorderColor          #1F3864
+  ArrowColor           #1F3864
+  FontColor            #1F3864
+  StartColor           #1F3864
+  EndColor             #1F3864
+}
+
+[*] --> idle
+state idle : not currently assigned
+state busy : repairing a machine
+
+idle --> busy : Assignment(m) [canRepair(m)]\n/ startClock()
+busy --> idle : RepairComplete / notifyRelease()
+@enduml

@@ -1,0 +1,418 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{parskip}
+\usepackage{amsmath}
+\setlength{\headheight}{14pt}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{lastpage}
+\usepackage{float}
+
+\graphicspath{{images/}}
+
+\definecolor{darkblue}{RGB}{31,56,100}
+\definecolor{medblue}{RGB}{46,80,144}
+\definecolor{tableheadbg}{RGB}{31,56,100}
+\definecolor{rowaltbg}{RGB}{238,242,248}
+\definecolor{hred}{RGB}{192,0,0}
+\definecolor{mred}{RGB}{127,127,0}
+\definecolor{gray}{RGB}{136,136,136}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=medblue,
+    urlcolor=medblue,
+    pdftitle={UML Models - Factory Machine Simulation Software v2.0},
+    pdfauthor={Project Team}
+}
+
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}
+  {\thesection}{1em}{}
+  [\vspace{2pt}\color{medblue}\titlerule[1pt]\vspace{4pt}]
+\titleformat{\subsection}
+  {\large\bfseries\color{medblue}}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{medblue}}
+  {\thesubsubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{medblue} UML Models}
+\fancyhead[R]{\small\color{gray} Factory Machine Simulation Software}
+\fancyfoot[L]{\small\color{gray} Version 2.0 \textbar\ Confidential}
+\fancyfoot[R]{\small\color{gray} Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\renewcommand{\thead}[1]{%
+  \cellcolor{tableheadbg}\color{white}\textbf{#1}%
+}
+
+\begin{document}
+
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{3cm}
+  {\Huge\bfseries\color{darkblue} UML MODELS}\\[1em]
+  {\LARGE\color{medblue} Factory Machine Simulation Software}\\[3cm]
+
+  \begin{tabular}{|L{4cm}|L{8cm}|}
+    \hline
+    \rowcolor{tableheadbg}
+    \color{white}\textbf{Document Type} & \color{white} UML Analysis \& Design Models \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject}           & Software Engineering \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Subject Code}      & CS3004 \\
+    \hline
+    \textbf{Version}           & 2.0 (PlantUML-rendered diagrams) \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Date}              & \today \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Based on}          & SRS v1.2, SA/SD v1.0 \\
+    \hline
+    \textbf{Group Members}     &
+      \begin{tabular}[t]{@{}L{4cm} L{3.5cm}@{}}
+        Kanhaiya Mandal        & : 2023UG1037 \\[3pt]
+        Shubham Kumar          & : 2023UG1001 \\[3pt]
+        Shivam Kumar           & : 2023UG1062 \\[3pt]
+        Aditya Gautam          & : 2023UG1019 \\
+      \end{tabular} \\
+    \hline
+    \rowcolor{rowaltbg}
+    \textbf{Institution}       & Indian Institute of Information Technology Ranchi, Jharkhand \\
+    \hline
+  \end{tabular}
+\end{center}
+\vfill
+\begin{center}
+  \color{gray}\small\textit{Copying of assignments is considered a serious offense.}
+\end{center}
+\newpage
+
+\thispagestyle{fancy}
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+
+This document presents the UML analysis and design models for the Factory Machine
+Simulation Software, derived from the SRS (v1.2) and the SA/SD document (v1.0). It
+contains:
+
+\begin{itemize}[leftmargin=1.5em]
+  \item A \textbf{use case diagram} capturing the user-observable behaviour.
+  \item A \textbf{class diagram} showing the domain and controller classes, their
+        attributes, operations, and relationships.
+  \item \textbf{Sequence diagrams} for the three load-bearing runtime scenarios.
+  \item \textbf{State-chart diagrams} for the Machine, Adjuster, and
+        SimulationController state machines.
+\end{itemize}
+
+\subsection*{Diagram toolchain}
+
+Diagrams are authored in \textbf{PlantUML} (source in the \texttt{puml/} folder) and
+rendered to PNG via the PlantUML online editor (\url{https://www.plantuml.com/plantuml})
+or a local \texttt{plantuml.jar}. The PNG outputs live in \texttt{images/} and are
+embedded below via \verb|\includegraphics|. See \texttt{UML/README.md} for full
+rendering instructions.
+
+Notation follows UML~2.5.
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Use Case Diagram}
+
+\subsection{Actor}
+
+The only actor is the \textbf{Factory Manager} (primary), covering the Factory Manager,
+Operations Analyst, and System Administrator user classes from SRS~\S2.3.
+
+\subsection{Diagram}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,keepaspectratio]{usecase.png}
+\caption{Use Case Diagram. Dashed arrows labelled
+\textit{\textless{}include\textgreater{}} / \textit{\textless{}extend\textgreater{}}
+indicate the corresponding UML relationships.}
+\label{fig:usecase}
+\end{figure}
+
+\subsection{Use Case Summaries}
+
+\begin{longtable}{|L{3.5cm}|L{9cm}|L{2.2cm}|}
+  \hline
+  \thead{Use Case} & \thead{Summary} & \thead{SRS Ref} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  Configure Simulation
+    & Enter categories, adjusters, qualifications, duration, seed, and (optionally)
+      sweep spec. Includes \emph{Validate Configuration}.
+    & FR-1.*, FR-2.*, FR-3.* \\
+  \hline
+  Validate Configuration
+    & Range, uniqueness, and qualification-closure checks. Extended by
+      \emph{Warn on Stranded Category}.
+    & FR-6.7, FR-10.9 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Run Single Simulation
+    & Execute one DES run for the configured duration, with Pause / Resume / Stop
+      available throughout. Includes \emph{Show Progress Indicator}.
+    & FR-4.*--FR-7.*, FR-9.3 \\
+  \hline
+  Run Parameter Sweep
+    & Execute a batch of runs across the Cartesian product of the swept parameters,
+      reproducible from a single base seed.
+    & FR-3.3, FR-3.4, FR-9.4 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Pause / Resume
+    & Suspend and resume the running simulation; the simulated clock freezes while
+      paused.
+    & FR-10.4 \\
+  \hline
+  Stop Simulation
+    & Terminate the current run early; partial results up to the current simulated clock.
+    & FR-10.5 \\
+  \hline
+  \rowcolor{rowaltbg}
+  View Utilisation Report
+    & Display per-category machine utilisation, per-adjuster utilisation, and averages.
+    & FR-8.*, FR-9.1 \\
+  \hline
+  Export Report to CSV
+    & Extension of View Utilisation Report --- writes the UTF-8 CSV per Appendix~B of the SRS.
+    & FR-9.2 \\
+  \hline
+\end{longtable}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Class Diagram}
+
+\subsection{Overview}
+
+The class model is organised into three logical layers:
+\textbf{UI / Controller} (\texttt{SimulationController}),
+\textbf{Simulation core} (\texttt{Simulator}, \texttt{EventCalendar},
+\texttt{Event} hierarchy, \texttt{ExponentialSampler}, \texttt{ServiceManager}),
+and \textbf{Domain} (\texttt{Configuration}, \texttt{MachineCategory},
+\texttt{Machine}, \texttt{Adjuster}, \texttt{MetricsCollector}, \texttt{Reporter}).
+
+\subsection{Diagram}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{class.png}
+\caption{Class Diagram. Filled diamonds: composition; open diamonds: aggregation;
+open triangles: inheritance; plain arrows: association; dashed arrows: dependency.}
+\label{fig:class}
+\end{figure}
+
+\subsection{Key Relationships}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{SimulationController} composes \texttt{Simulator},
+        \texttt{ServiceManager}, and \texttt{Reporter}.
+  \item \texttt{Simulator} composes the active \texttt{Machine} instances and
+        \texttt{MetricsCollector}; \texttt{ServiceManager} composes the \texttt{Adjuster}
+        instances.
+  \item \texttt{EventCalendar} aggregates \texttt{Event} objects ($0..*$).
+        \texttt{FailureEvent} and \texttt{RepairCompletionEvent} inherit from the
+        abstract \texttt{Event}.
+  \item Every \texttt{Machine} references one \texttt{MachineCategory}; every
+        \texttt{Adjuster} references one or more via \texttt{quals}.
+\end{itemize}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Sequence Diagrams}
+
+The three scenarios below exercise the load-bearing paths of the FR-6 assignment rules
+and together cover every transition in the Machine and Adjuster state machines.
+
+\subsection{Scenario A --- Machine Failure, Qualified Idle Adjuster Available}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth,keepaspectratio]{sequence_A.png}
+\caption{Scenario A. Machine failure with an idle qualified adjuster available ---
+immediate assignment, no queuing. (FR-6.2, FR-7.1)}
+\label{fig:seqA}
+\end{figure}
+
+\subsection{Scenario B --- Machine Failure, No Qualified Adjuster}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth,keepaspectratio]{sequence_B.png}
+\caption{Scenario B. Machine failure when no qualified adjuster is idle --- machine is
+placed at the rear of the waiting queue. (FR-6.3)}
+\label{fig:seqB}
+\end{figure}
+
+\subsection{Scenario C --- Repair Completion, Waiting Machine Available}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{sequence_C.png}
+\caption{Scenario C. Repair completion chains directly into the next waiting machine.
+The released adjuster is never observed in the idle queue. (FR-5.4, FR-6.4,
+FR-7.2--7.3)}
+\label{fig:seqC}
+\end{figure}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{State-Chart Diagrams}
+
+\subsection{Machine State-Chart}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth,keepaspectratio]{state_machine.png}
+\caption{Machine state-chart. Three states correspond to FR-5.3's machine-state
+partition. (FR-5.2--5.4, FR-7.1--7.3)}
+\label{fig:stateMachine}
+\end{figure}
+
+\subsection{Adjuster State-Chart}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth,keepaspectratio]{state_adjuster.png}
+\caption{Adjuster state-chart. The \texttt{[canRepair(m)]} guard is the mechanical
+expression of FR-6.6.}
+\label{fig:stateAdjuster}
+\end{figure}
+
+\subsection{SimulationController State-Chart}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{state_controller.png}
+\caption{SimulationController state-chart covering the GUI lifecycle.
+(FR-10.3--10.6)}
+\label{fig:stateCtrl}
+\end{figure}
+
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Traceability --- UML to SRS}
+
+\begin{longtable}{|L{5cm}|L{3.5cm}|L{5cm}|}
+  \hline
+  \thead{UML Artefact} & \thead{Figure} & \thead{Primary SRS Ref} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  Use Case: Configure Simulation     & Fig.~\ref{fig:usecase}       & FR-1.*, FR-2.*, FR-3.* \\
+  \hline
+  Use Case: Run Single Simulation    & Fig.~\ref{fig:usecase}       & FR-4.*--FR-7.*, FR-9.3 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Use Case: Run Parameter Sweep      & Fig.~\ref{fig:usecase}       & FR-3.3, FR-3.4, FR-9.4 \\
+  \hline
+  Use Case: Pause / Resume / Stop    & Fig.~\ref{fig:usecase}       & FR-10.4, FR-10.5 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Use Case: Export CSV               & Fig.~\ref{fig:usecase}       & FR-9.2 \\
+  \hline
+  Class: ServiceManager              & Fig.~\ref{fig:class}         & FR-6.* \\
+  \hline
+  \rowcolor{rowaltbg}
+  Class: EventCalendar               & Fig.~\ref{fig:class}         & FR-4.1--FR-4.3 \\
+  \hline
+  Class: ExponentialSampler          & Fig.~\ref{fig:class}         & FR-1.3, FR-1.4, FR-3.2, FR-3.4 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Class: MetricsCollector, Reporter  & Fig.~\ref{fig:class}         & FR-8.*, FR-9.* \\
+  \hline
+  Sequence A (failure $\to$ assign)  & Fig.~\ref{fig:seqA}          & FR-6.2, FR-7.1 \\
+  \hline
+  \rowcolor{rowaltbg}
+  Sequence B (failure $\to$ queue)   & Fig.~\ref{fig:seqB}          & FR-6.3 \\
+  \hline
+  Sequence C (repair $\to$ chain)    & Fig.~\ref{fig:seqC}          & FR-5.4, FR-6.4, FR-7.2, FR-7.3 \\
+  \hline
+  \rowcolor{rowaltbg}
+  State-chart: Machine               & Fig.~\ref{fig:stateMachine}  & FR-5.2--5.4, FR-7.1--7.3 \\
+  \hline
+  State-chart: Adjuster              & Fig.~\ref{fig:stateAdjuster} & FR-6.6, FR-7.3 \\
+  \hline
+  \rowcolor{rowaltbg}
+  State-chart: SimulationController  & Fig.~\ref{fig:stateCtrl}     & FR-10.3--10.6 \\
+  \hline
+\end{longtable}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Revision History}
+
+\begin{longtable}{|L{2cm}|L{3cm}|L{4cm}|L{4.5cm}|}
+  \hline
+  \thead{Version} & \thead{Date} & \thead{Author} & \thead{Description} \\
+  \hline
+  \endhead
+  \hline
+  \endfoot
+  \rowcolor{rowaltbg}
+  1.0 & March 2026 & Project Team & Initial UML models (hand-authored TikZ). \\
+  \hline
+  1.1 & March 2026 & Project Team
+    & TikZ compile-time fixes (row-grid sequences, scope-based actor, resizebox on
+      class diagram). \\
+  \hline
+  \rowcolor{rowaltbg}
+  2.0 & \today & Project Team
+    & Replaced all hand-authored TikZ diagrams with PlantUML sources (\texttt{puml/})
+      that auto-layout cleanly and render to PNG. LaTeX now consumes the PNGs via
+      \texttt{\textbackslash includegraphics}, eliminating overlapping ovals and
+      truncated class text from v1.1. Semantic content unchanged; all SRS
+      cross-references retained. \\
+  \hline
+\end{longtable}
+
+\vfill
+\begin{center}
+  \color{medblue}\rule{0.6\linewidth}{0.5pt}\\[0.5em]
+  \color{gray}\small\textit{End of Document --- Factory Machine Simulation Software UML v2.0}
+\end{center}
+
+\end{document}
